@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>METRO DASH 3D // XM Scanner v4.2</title>
+  <style>
+    :root {
+      --ink: #07111a;
+      --paper: #ecfeff;
+      --xm: #22d3ee;
+      --enlightened: #34d399;
+      --resistance: #fb7185;
+      --gold: #fde047;
+      --glass: rgba(8, 20, 32, 0.56);
+      --line: rgba(103, 232, 249, 0.28);
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050b12;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      touch-action: none;
+    }
+
+    #gl { width: 100%; height: 100%; display: block; }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background:
+        radial-gradient(circle at 50% 62%, transparent 26%, rgba(34, 211, 238, 0.06) 27%, transparent 28%),
+        radial-gradient(circle at 50% 62%, transparent 44%, rgba(52, 211, 153, 0.05) 45%, transparent 46%);
+    }
+
+    .hud {
+      position: absolute;
+      inset: 10px 10px auto 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .hud-box {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 11px;
+      color: var(--paper);
+    }
+
+    .score { font-size: 22px; font-weight: 950; letter-spacing: -0.03em; line-height: 1; }
+    .meta { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; opacity: 0.88; margin-top: 3px; }
+    .hud-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--xm);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+    }
+    .pill.combo { background: rgba(253, 224, 71, 0.18); color: var(--gold); border-color: rgba(253, 224, 71, 0.45); }
+    .pill.time { background: rgba(52, 211, 153, 0.18); color: var(--enlightened); border-color: rgba(52, 211, 153, 0.45); }
+    .pill.magnet { background: rgba(251, 113, 133, 0.22); color: #fda4af; border-color: rgba(251, 113, 133, 0.55); }
+    .pill.practice { background: rgba(168, 85, 247, 0.24); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.55); }
+
+    .mission-bar {
+      position: absolute;
+      top: 86px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .mission-chip {
+      background: rgba(7, 17, 26, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      color: var(--paper);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
+    .hud-btns { display: flex; gap: 5px; }
+
+    .pill-btn {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .meter {
+      width: 118px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--xm), var(--enlightened), var(--gold));
+      transition: width 0.08s linear;
+    }
+
+    .stage-banner, .near-pop {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      border-radius: 999px;
+      font-weight: 950;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      z-index: 8;
+    }
+    .stage-banner {
+      top: 116px;
+      background: rgba(7, 17, 26, 0.85);
+      border: 1px solid var(--line);
+      color: var(--xm);
+      padding: 7px 16px;
+      font-size: 11.5px;
+      letter-spacing: 0.11em;
+    }
+    .near-pop {
+      top: 152px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.95));
+      color: var(--ink);
+      padding: 6px 14px;
+      font-size: 11px;
+      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.35);
+    }
+    .stage-banner.show, .near-pop.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Medalla 3D compacta en esquina (no tapa el tren ni los carriles) */
+    .medal-fly {
+      position: absolute;
+      top: 112px;
+      right: 12px;
+      width: 156px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      perspective: 700px;
+    }
+    .medal-fly.center-mode {
+      top: 148px;
+      right: 50%;
+      transform: translateX(50%);
+      width: 180px;
+      align-items: center;
+    }
+    .medal-fly.active { animation: medalFade 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .medal-disc {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      background: radial-gradient(circle at 30% 25%, #fffbeb, #fde047 45%, #d97706 85%, #78350f 100%);
+      border: 3px solid rgba(103, 232, 249, 0.9);
+      box-shadow: 0 0 0 5px rgba(34, 211, 238, 0.2), 0 8px 24px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+    }
+    .medal-disc.tier-bronze { background: radial-gradient(circle at 30% 25%, #ffedd5, #fb923c 50%, #9a3412 90%); }
+    .medal-disc.tier-silver { background: radial-gradient(circle at 30% 25%, #f8fafc, #cbd5e1 50%, #475569 90%); }
+    .medal-disc.tier-gold   { background: radial-gradient(circle at 30% 25%, #fffbeb, #fde047 48%, #b45309 90%); }
+    .medal-fly.active .medal-disc { animation: medalCornerSpin 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .medal-label {
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(7, 17, 26, 0.9);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 9.5px;
+      font-weight: 950;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes medalFade {
+      0%   { opacity: 0; }
+      14%  { opacity: 1; }
+      82%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes medalCornerSpin {
+      0%   { transform: translateZ(-260px) scale(0.25) rotateY(-210deg); }
+      32%  { transform: translateZ(35px) scale(1.08) rotateY(12deg); }
+      65%  { transform: translateZ(20px) scale(1.0) rotateY(-8deg); }
+      100% { transform: translateZ(60px) scale(0.75) rotateY(35deg); }
+    }
+
+    .touch-bar {
+      position: absolute;
+      inset: auto 10px 12px 10px;
+      display: grid;
+      grid-template-columns: 0.9fr 1fr 1.15fr 0.9fr;
+      gap: 6px;
+      z-index: 6;
+    }
+
+    .t-btn {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 15px;
+      padding: 12px 5px;
+      font-size: 11px;
+      font-weight: 950;
+      cursor: pointer;
+    }
+    .t-btn:active { transform: scale(0.96); background: rgba(34, 211, 238, 0.25); }
+    .t-btn.surge { border-color: rgba(253, 224, 71, 0.75); color: var(--gold); }
+    .t-btn.emp { border-color: rgba(52, 211, 153, 0.75); color: var(--enlightened); }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.1), rgba(5, 11, 18, 0.45) 75%);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 15;
+    }
+    .overlay.open { display: flex; }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: rgba(7, 19, 31, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      color: var(--paper);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(34, 211, 238, 0.08);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--enlightened);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      margin-bottom: 8px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 28px; font-weight: 950; letter-spacing: -0.04em; }
+    p { margin: 0 0 10px; font-size: 12px; color: rgba(236, 254, 255, 0.8); line-height: 1.4; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .mode-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--enlightened); color: var(--ink); border-color: var(--enlightened); }
+
+    .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .subtab {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .subtab.active { background: var(--xm); color: var(--ink); border-color: var(--xm); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left; margin-bottom: 12px; }
+    .box-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(103, 232, 249, 0.16);
+      border-radius: 12px;
+      padding: 8px 9px;
+      cursor: pointer;
+    }
+    .box-item.unlocked, .box-item.equipped { border-color: rgba(253, 224, 71, 0.72); background: rgba(253, 224, 71, 0.12); }
+    .box-item.locked { opacity: 0.56; }
+    .box-title { font-size: 11.5px; font-weight: 900; color: var(--gold); }
+    .box-desc { font-size: 10px; color: rgba(236,254,255,0.78); margin-top: 2px; }
+    .shop-btn {
+      margin-top: 6px; width: 100%; border: none; border-radius: 8px; padding: 5px;
+      font-size: 10px; font-weight: 900; cursor: pointer; background: var(--xm); color: var(--ink);
+    }
+
+    .play-btn {
+      width: 100%; border: none; border-radius: 16px; padding: 13px;
+      font-size: 14.5px; font-weight: 950; letter-spacing: 0.05em; color: var(--ink);
+      background: linear-gradient(135deg, var(--xm), var(--enlightened) 55%, var(--gold)); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame" id="frame">
+    <canvas id="gl"></canvas>
+    <div class="scanner-reticle"></div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="score" id="scoreEl">0</div>
+        <div class="meta" id="metaEl">SECTOR 1 · 0.7x · RÉCORD 0</div>
+        <div class="hud-pills">
+          <span class="pill combo" id="comboEl">COMBO x1</span>
+          <span class="pill" id="coinsEl">XM 0</span>
+          <span class="pill magnet" id="magnetEl" style="display:none;">IMÁN</span>
+          <span class="pill practice" id="practiceEl" style="display:none;">PRÁCTICA</span>
+          <span class="pill time" id="timerEl" style="display:none;">60.0s</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-btns">
+          <button class="pill-btn" id="menuHudBtn">MENÚ</button>
+          <button class="pill-btn" id="medalPosBtn" title="Posición de medallas">MED: HUD</button>
+          <button class="pill-btn" id="musicBtn">XM</button>
+        </div>
+        <div class="meter" title="Overdrive"><i id="surgeFill"></i></div>
+      </div>
+    </div>
+
+    <div class="mission-bar"><div class="mission-chip" id="missionChip">MISIÓN: RECOGE 10 XM (0/10)</div></div>
+    <div class="stage-banner" id="stageBanner">SECTOR 01 · PORTAL ÁMBAR</div>
+    <div class="near-pop" id="nearPop">NEAR MISS +110</div>
+
+    <div class="medal-fly" id="medalFly">
+      <div class="medal-disc tier-bronze" id="medalDisc">🏅</div>
+      <div class="medal-label" id="medalLabel">MEDALLA</div>
+    </div>
+
+    <div class="touch-bar">
+      <button class="t-btn" id="leftBtn">◀ DASH</button>
+      <button class="t-btn emp" id="empBtn">EMP</button>
+      <button class="t-btn surge" id="surgeBtn">OVERDRIVE</button>
+      <button class="t-btn" id="rightBtn">DASH ▶</button>
+    </div>
+
+    <div class="overlay open" id="menuOverlay">
+      <div class="card">
+        <div class="tag">XM SCANNER v4.2 · MEDALLAS NO INVASIVAS</div>
+        <h1 id="menuTitle">METRO DASH 3D</h1>
+        <p id="menuDesc">Medallas compactas en esquina con cola, arranque suave, misiones, imán XM y modo Práctica.</p>
+
+        <div class="mode-row">
+          <button class="mode-btn active" id="modeEndless">INFINITO</button>
+          <button class="mode-btn" id="modeSprint">SPRINT 60s</button>
+          <button class="mode-btn" id="modePractice">PRÁCTICA</button>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" data-view="play">RESUMEN</button>
+          <button class="subtab" data-view="shop">SKINS (<span id="shopCoins">0</span>)</button>
+          <button class="subtab" data-view="medals">MEDALLAS (<span id="medalCount">0/8</span>)</button>
+        </div>
+
+        <div id="view-play">
+          <p style="font-size:11.5px; margin-bottom:12px;">
+            <b>Desliza</b> o botones · <b>Arriba/W</b> saltar · <b>Abajo/S</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive · Usa <b>MED: HUD/CENTRO</b> arriba.
+          </p>
+        </div>
+        <div id="view-shop" style="display:none;"><div class="grid-2" id="shopGrid"></div></div>
+        <div id="view-medals" style="display:none;"><div class="grid-2" id="medalsGrid"></div></div>
+
+        <button class="play-btn" id="playBtn">ACTIVAR ESCÁNER</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const SAVE_KEY = "metro_dash_xm_v4_save";
+    const SKINS = [
+      { id: "xm",      name: "XM Cian",        price: 0,   body: 0x0891b2, trim: 0x22d3ee, emissive: 0x0e7490 },
+      { id: "enl",     name: "Iluminado",      price: 100, body: 0x059669, trim: 0x34d399, emissive: 0x047857 },
+      { id: "res",     name: "Resistencia",    price: 200, body: 0xe11d48, trim: 0xfb7185, emissive: 0x9f1239 },
+      { id: "anomaly", name: "Anomalía Solar", price: 320, body: 0xd97706, trim: 0xfde047, emissive: 0xb45309 },
+      { id: "chrome",  name: "Cromo Nocturno", price: 480, body: 0x334155, trim: 0xe2e8f0, emissive: 0x1e293b },
+      { id: "prism",   name: "Prisma XM",      price: 650, body: 0x7c3aed, trim: 0xf472b6, emissive: 0x5b21b6 }
+    ];
+
+    const MEDAL_DEFS = [
+      { id: "first_run", icon: "⚡", name: "Primer Enlace",   desc: "Puntos acumulados.",     steps: [500, 2000, 6000] },
+      { id: "combo5",    icon: "🔺", name: "Campo XM",        desc: "Combos altos.",          steps: [5, 7, 8] },
+      { id: "smash3",    icon: "💥", name: "Rompe-Portales",  desc: "Obstáculos rotos.",       steps: [3, 12, 30] },
+      { id: "stage3",    icon: "🌐", name: "Explorador",      desc: "Sectores alcanzados.",    steps: [3, 5, 8] },
+      { id: "emp_use",   icon: "🟢", name: "Pulso XM",        desc: "Pulsos EMP.",            steps: [1, 5, 15] },
+      { id: "overdrive", icon: "🔥", name: "Sobrecarga",      desc: "Overdrives activos.",     steps: [1, 6, 18] },
+      { id: "boss_hit",  icon: "🛡️", name: "Guardia Caído",   desc: "Guardias derrotados.",    steps: [1, 4, 10] },
+      { id: "near3",     icon: "✨", name: "Filo del Portal", desc: "Near Miss realizados.",   steps: [3, 12, 30] }
+    ];
+
+    const TIER_NAMES = ["BLOQUEADO", "BRONCE", "PLATA", "ORO"];
+    const TIER_CLASSES = ["", "tier-bronze", "tier-silver", "tier-gold"];
+
+    const save = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {
+      best: 0, bestSprint: 0, bestPractice: 0, coins: 0, skin: "xm", owned: ["xm"],
+      medalProg: {}, medals: [], mode: "endless", music: "xm", medalCenter: false
+    };
+    const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+
+    const STAGES = [
+      { name: "SECTOR 01 · PORTAL ÁMBAR",   sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44 },
+      { name: "SECTOR 02 · CAMPO ESMERALDA",  sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7 },
+      { name: "SECTOR 03 · FORJA DE COBRE",   sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c },
+      { name: "SECTOR 04 · AURORA VIOLETA",   sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047 },
+      { name: "SECTOR 05 · ANOMALÍA ROJA",    sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18 }
+    ];
+
+    let ac = null, musicTimer = null, stepIdx = 0;
+    const ARP_XM = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
+    const BASS_XM = [110, 110, 130.81, 130.81, 146.83, 146.83, 164.81, 146.83];
+    const ARP_SYNTH = [293.66, 440, 523.25, 440, 349.23, 440, 587.33, 523.25];
+    const BASS_SYNTH = [73.42, 73.42, 87.31, 87.31, 98, 98, 110, 98];
+
+    function ensureAudio() {
+      if (save.music === "off") return null;
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      return ac;
+    }
+    function playTone(freq, dur, type = "triangle", vol = 0.06, slide = null) {
+      const ctxA = ensureAudio(); if (!ctxA) return;
+      const t = ctxA.currentTime, o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(0.0008, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(ctxA.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function startMusicLoop() {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = setInterval(() => {
+        if (save.music === "off") return;
+        const idx = stepIdx % 8;
+        const boost = state.running && state.surgeActive > 0 ? 1.2 : 1;
+        const arp = save.music === "synth" ? ARP_SYNTH : ARP_XM;
+        const bass = save.music === "synth" ? BASS_SYNTH : BASS_XM;
+        if (idx % 2 === 0) playTone(bass[idx] * boost, 0.2, "sawtooth", state.running ? 0.036 : 0.02);
+        playTone(arp[idx] * boost, 0.13, save.music === "synth" ? "square" : "triangle", state.running ? 0.038 : 0.024);
+        if (idx % 2 === 1 && state.running) playTone(1760, 0.032, "sine", 0.012, 980);
+        stepIdx++;
+      }, 178);
+    }
+    function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
+
+    function getTier(id) {
+      const val = save.medalProg[id] || 0;
+      const def = MEDAL_DEFS.find(m => m.id === id);
+      if (!def) return 0;
+      let t = 0; def.steps.forEach((s, i) => { if (val >= s) t = i + 1; });
+      return t;
+    }
+
+    // Cola de medallas para que nunca se encimen ni bloqueen la vista
+    const medalQueue = [];
+    let medalBusy = false;
+    function syncMedalPosBtn() {
+      const fly = document.getElementById("medalFly");
+      fly.classList.toggle("center-mode", !!save.medalCenter);
+      document.getElementById("medalPosBtn").textContent = save.medalCenter ? "MED: CENTRO" : "MED: HUD";
+    }
+    function flushMedalQueue() {
+      if (medalBusy || !medalQueue.length) return;
+      medalBusy = true;
+      const { def, tier } = medalQueue.shift();
+      const fly = document.getElementById("medalFly"), disc = document.getElementById("medalDisc");
+      syncMedalPosBtn();
+      disc.textContent = def.icon; disc.className = `medal-disc ${TIER_CLASSES[tier] || "tier-bronze"}`;
+      document.getElementById("medalLabel").textContent = `🏅 ${def.name} · ${TIER_NAMES[tier]}`;
+      fly.classList.remove("active"); void fly.offsetWidth; fly.classList.add("active");
+      playTone(587.33, 0.14, "triangle", 0.09, 880); setTimeout(() => playTone(880, 0.22, "sine", 0.09, 1174.66), 110);
+      setTimeout(() => { fly.classList.remove("active"); medalBusy = false; flushMedalQueue(); }, 2150);
+    }
+    function triggerMedalFly(def, tier) { medalQueue.push({ def, tier }); flushMedalQueue(); }
+
+    function addMedalProgress(id, amount, mode = "add") {
+      if (save.mode === "practice") return;
+      const prev = getTier(id);
+      save.medalProg[id] = mode === "max" ? Math.max(save.medalProg[id] || 0, amount) : (save.medalProg[id] || 0) + amount;
+      const next = getTier(id);
+      if (next > 0 && !save.medals.includes(id)) save.medals.push(id);
+      persist(); renderMedals();
+      if (next > prev) { const def = MEDAL_DEFS.find(m => m.id === id); if (def) triggerMedalFly(def, next); }
+    }
+
+    let nearTimeout = null;
+    function showNearPop(text) {
+      const el = document.getElementById("nearPop"); el.textContent = text; el.classList.add("show");
+      clearTimeout(nearTimeout); nearTimeout = setTimeout(() => el.classList.remove("show"), 1150);
+    }
+
+    const frame = document.getElementById("frame"), canvas = document.getElementById("gl");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(STAGES[0].sky); scene.fog = new THREE.FogExp2(STAGES[0].fog, 0.013);
+    const camera = new THREE.PerspectiveCamera(62, frame.clientWidth / frame.clientHeight, 0.1, 220);
+    camera.position.set(0, 5.4, 9.6); camera.lookAt(0, 1.3, -18);
+
+    scene.add(new THREE.HemisphereLight(0xfff7ed, 0x1c1917, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xffedd5, 2.1); dirLight.position.set(12, 24, 10); scene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x22d3ee, 3.6, 26); scene.add(rimLight);
+
+    const LANE_X = [-2.6, 0, 2.6];
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(18, 0.6, 220), new THREE.MeshStandardMaterial({ color: 0x18151c, roughness: 0.6, metalness: 0.3 }));
+    ground.position.set(0, -0.3, -85); scene.add(ground);
+
+    const railMat = new THREE.MeshStandardMaterial({ color: STAGES[0].rail, metalness: 0.85, roughness: 0.2, emissive: STAGES[0].rail, emissiveIntensity: 0.32 });
+    LANE_X.forEach(lx => [-0.55, 0.55].forEach(off => { const r = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 220), railMat); r.position.set(lx + off, 0.08, -85); scene.add(r); }));
+
+    const xmRings = [];
+    for (let i = 0; i < 4; i++) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.2 + i * 1.4, 2.34 + i * 1.4, 48), new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, transparent: true, opacity: 0.26 - i * 0.05 }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.14, -2); scene.add(ring); xmRings.push(ring);
+    }
+
+    const sleepers = [], sleeperGeo = new THREE.BoxGeometry(9.6, 0.12, 0.55), sleeperMat = new THREE.MeshStandardMaterial({ color: 0x2b262d, roughness: 0.88 });
+    for (let i = 0; i < 48; i++) { const s = new THREE.Mesh(sleeperGeo, sleeperMat); s.position.set(0, -0.02, -i * 4.2 + 8); scene.add(s); sleepers.push(s); }
+
+    const arches = [], archMat = new THREE.MeshStandardMaterial({ color: 0x24202e, metalness: 0.65, roughness: 0.38 });
+    for (let i = 0; i < 7; i++) {
+      const g = new THREE.Group();
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 0.65), archMat); l.position.set(-7.6, 5.2, 0);
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 0.65), archMat); r.position.set(7.6, 5.2, 0);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(18, 0.7, 0.8), archMat); b.position.set(0, 10.6, 0);
+      g.add(l, r, b); g.position.set(0, 0, -i * 28 - 10); scene.add(g); arches.push(g);
+    }
+
+    const towers = [], towerMat = new THREE.MeshStandardMaterial({ color: 0x1a1524, roughness: 0.5, metalness: 0.4 });
+    for (let i = 0; i < 26; i++) {
+      const h = 14 + (i * 7) % 28, m = new THREE.Mesh(new THREE.BoxGeometry(5.5 + (i % 3) * 2, h, 6.5), towerMat);
+      m.position.set((i % 2 === 0 ? -1 : 1) * (12.5 + (i % 2) * 3.5), h / 2 - 1, -i * 8.5); scene.add(m); towers.push(m);
+    }
+
+    const playerGroup = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.75, roughness: 0.2, emissive: 0x0e7490, emissiveIntensity: 0.3 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.4, roughness: 0.2, emissive: 0x22d3ee, emissiveIntensity: 0.7 });
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.55, 4.1), bodyMat); cabin.position.y = 1.05;
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.15, 0.9), trimMat); nose.position.set(0, 0.85, -2.2);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.34, 0.12), new THREE.MeshBasicMaterial({ color: 0xecfeff })); visor.position.set(0, 1.25, -2.62);
+    const aura = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.95, 4.5), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0 })); aura.position.y = 1.05;
+    playerGroup.add(cabin, nose, visor, aura); scene.add(playerGroup);
+
+    const empMesh = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
+    empMesh.rotation.x = -Math.PI / 2; empMesh.position.y = 0.25; scene.add(empMesh);
+
+    function applySkin3D() {
+      const sk = SKINS.find(s => s.id === save.skin) || SKINS[0];
+      bodyMat.color.setHex(sk.body); bodyMat.emissive.setHex(sk.emissive);
+      trimMat.color.setHex(sk.trim); trimMat.emissive.setHex(sk.trim); rimLight.color.setHex(sk.trim);
+    }
+    function applyStage3D(idx) {
+      const st = STAGES[idx % STAGES.length];
+      scene.background.setHex(st.sky); scene.fog.color.setHex(st.fog);
+      railMat.color.setHex(st.rail); railMat.emissive.setHex(st.rail); dirLight.color.setHex(st.sun);
+    }
+    function resize() { const w = frame.clientWidth, h = frame.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    window.addEventListener("resize", resize); resize();
+
+    const MISSIONS = [
+      { id: "xm",    label: "RECOGE 10 XM",    target: 10, reward: 60 },
+      { id: "near",  label: "HAZ 2 NEAR MISS", target: 2,  reward: 75 },
+      { id: "smash", label: "ROMPE 2 BLANCOS", target: 2,  reward: 80 }
+    ];
+
+    const state = {
+      running: false, elapsed: 0, score: 0, timeLeft: 60, combo: 1, comboDecay: 0,
+      smashed: 0, nearCount: 0, magnetTimer: 0, missionIdx: 0, missionProg: 0,
+      stage: 0, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
+      dashInvuln: 0, shake: 0, spawnTimer: 0.75, lane: 1, y: 0, vy: 0, slideTimer: 0, entities: [], menuOrbit: 0
+    };
+
+    function updateMissionUI() {
+      const m = MISSIONS[state.missionIdx % MISSIONS.length];
+      document.getElementById("missionChip").textContent = `MISIÓN: ${m.label} (${Math.min(m.target, state.missionProg)}/${m.target}) · +${m.reward} XM`;
+    }
+    function progressMission(type, amt = 1) {
+      if (save.mode === "practice") return;
+      const m = MISSIONS[state.missionIdx % MISSIONS.length];
+      if (m.id !== type) return;
+      state.missionProg += amt;
+      if (state.missionProg >= m.target) {
+        save.coins += m.reward; persist(); renderShop(); showNearPop(`MISIÓN +${m.reward} XM`);
+        state.missionIdx++; state.missionProg = 0;
+      }
+      updateMissionUI();
+    }
+
+    function spawnEntity() {
+      const warmup = state.elapsed < 10;
+      const isBoss = !warmup && state.score >= state.nextBossScore;
+      if (isBoss) state.nextBossScore += 1800;
+      const lane = Math.floor(Math.random() * 3), r = Math.random();
+      let type = "orb", mesh;
+
+      if (isBoss) {
+        type = "boss"; mesh = new THREE.Mesh(new THREE.BoxGeometry(2.35, 3.3, 8.5), new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.85, roughness: 0.25, emissive: 0xfb7185, emissiveIntensity: 0.45 }));
+        mesh.position.set(LANE_X[lane], 1.75, -110);
+      } else if (warmup) {
+        if (r < 0.72) { type = "orb"; mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.64, 1), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.75, metalness: 0.8 })); mesh.position.set(LANE_X[lane], 1.25, -110); }
+        else if (r < 0.88) { type = "magnet"; mesh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.18, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.8 })); mesh.position.set(LANE_X[lane], 1.35, -110); }
+        else { type = "barrier"; mesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.15, 0.9), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0x9f1239, emissiveIntensity: 0.45 })); mesh.position.set(LANE_X[lane], 0.65, -110); }
+      } else if (r < 0.28) {
+        type = "train"; const col = state.stage % 2 ? 0x34d399 : 0xfb7185;
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.7, 9.5), new THREE.MeshStandardMaterial({ color: col, metalness: 0.65, roughness: 0.3 })); mesh.position.set(LANE_X[lane], 1.45, -110);
+      } else if (r < 0.58) {
+        type = Math.random() < 0.55 ? "barrier" : "arch";
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.15, 0.9), new THREE.MeshStandardMaterial({ color: type === "barrier" ? 0xfb7185 : 0x22d3ee, emissive: type === "barrier" ? 0x9f1239 : 0x0891b2, emissiveIntensity: 0.45 }));
+        mesh.position.set(LANE_X[lane], type === "barrier" ? 0.65 : 2.55, -110);
+      } else if (r < 0.9) {
+        type = "orb"; mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.64, 1), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.75, metalness: 0.8 })); mesh.position.set(LANE_X[lane], 1.25, -110);
+      } else {
+        type = "magnet"; mesh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.18, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.8 })); mesh.position.set(LANE_X[lane], 1.35, -110);
+      }
+      scene.add(mesh);
+      state.entities.push({ type, lane, mesh, nearDone: false, len: type === "boss" ? 8.5 : type === "train" ? 9.5 : 1.1 });
+    }
+
+    function clearEntities() { state.entities.forEach(e => scene.remove(e.mesh)); state.entities = []; }
+    function shiftLane(dir) { if (state.running) { const n = Math.max(0, Math.min(2, state.lane + dir)); if (n !== state.lane) { state.lane = n; state.dashInvuln = 0.28; playTone(340, 0.08, "triangle", 0.08, 620); } } }
+    function jump() { if (state.running && state.y <= 0.05) { state.vy = 14.5; playTone(260, 0.13, "sine", 0.09, 720); } }
+    function slide() { if (state.running) { if (state.y > 0.2) state.vy = -20; state.slideTimer = 0.55; playTone(190, 0.11, "sawtooth", 0.06, 90); } }
+
+    function triggerEmp() {
+      if (!state.running || state.empCharge < 100) return;
+      state.empCharge = 0; state.empWave = 1.0; state.shake = 0.45; vibrate(90); playTone(120, 0.35, "sawtooth", 0.14, 960);
+      let cleared = 0;
+      for (let i = state.entities.length - 1; i >= 0; i--) {
+        if (state.entities[i].type !== "orb" && state.entities[i].type !== "magnet") { scene.remove(state.entities[i].mesh); state.entities.splice(i, 1); cleared++; }
+      }
+      state.score += cleared * 95 * state.combo; state.smashed += cleared;
+      addMedalProgress("emp_use", 1); addMedalProgress("smash3", cleared); progressMission("smash", cleared);
+    }
+    function triggerSurge() {
+      if (!state.running || state.surge < 100 || state.surgeActive > 0) return;
+      state.surge = 0; state.surgeActive = 4.8; state.shake = 0.35; vibrate([60, 40, 90]);
+      addMedalProgress("overdrive", 1); playTone(440, 0.28, "sawtooth", 0.12, 1240);
+    }
+
+    let ptrStart = null;
+    canvas.addEventListener("pointerdown", e => { ptrStart = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointerup", e => {
+      if (!ptrStart || !state.running) return;
+      const dx = e.clientX - ptrStart.x, dy = e.clientY - ptrStart.y;
+      if (Math.hypot(dx, dy) < 24) shiftLane(e.clientX < frame.clientWidth / 2 ? -1 : 1);
+      else if (Math.abs(dy) > Math.abs(dx)) { if (dy < -24) jump(); else slide(); }
+      else shiftLane(dx < 0 ? -1 : 1);
+      ptrStart = null;
+    });
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" || e.key === "a") shiftLane(-1);
+      if (e.key === "ArrowRight" || e.key === "d") shiftLane(1);
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === " ") jump();
+      if (e.key === "ArrowDown" || e.key === "s") slide();
+      if (e.key === "e" || e.key === "E") triggerEmp();
+      if (e.key === "Shift") triggerSurge();
+    });
+    document.getElementById("leftBtn").addEventListener("click", () => shiftLane(-1));
+    document.getElementById("rightBtn").addEventListener("click", () => shiftLane(1));
+    document.getElementById("empBtn").addEventListener("click", triggerEmp);
+    document.getElementById("surgeBtn").addEventListener("click", triggerSurge);
+
+    function finishRun(reason, sprintDone = false) {
+      state.running = false; state.shake = 0.6; vibrate(sprintDone ? [60, 40, 80] : [160, 70, 220]);
+      const finalScore = Math.floor(state.score);
+      const earned = save.mode === "practice" ? 0 : Math.floor(finalScore / 30) + state.smashed * 15 + state.nearCount * 12;
+      save.coins += earned;
+      if (save.mode === "sprint") save.bestSprint = Math.max(save.bestSprint, finalScore);
+      else if (save.mode === "practice") save.bestPractice = Math.max(save.bestPractice || 0, finalScore);
+      else save.best = Math.max(save.best, finalScore);
+      persist(); renderShop();
+      document.getElementById("menuTitle").textContent = sprintDone ? "¡SPRINT COMPLETADO!" : "ENLACE ROTO";
+      document.getElementById("menuDesc").textContent = `${reason} Puntos: ${finalScore}${earned ? ` · +${earned} XM` : " · Sin recompensa en Práctica"}.`;
+      document.getElementById("playBtn").textContent = "REINTENTAR";
+      document.getElementById("menuOverlay").classList.add("open");
+    }
+
+    function startGame() {
+      ensureAudio(); startMusicLoop(); clearEntities(); applySkin3D(); applyStage3D(0);
+      state.running = true; state.elapsed = 0; state.score = 0; state.timeLeft = 60; state.combo = 1; state.comboDecay = 0;
+      state.smashed = 0; state.nearCount = 0; state.magnetTimer = 0; state.missionProg = 0;
+      state.stage = 0; state.nextBossScore = 1400; state.speed = 24; state.surge = 0; state.surgeActive = 0;
+      state.empCharge = 100; state.empWave = 0; state.dashInvuln = 3.5; state.shake = 0; state.spawnTimer = 0.7;
+      state.lane = 1; state.y = 0; state.vy = 0; state.slideTimer = 0;
+      playerGroup.position.set(0, 0, 0); syncModes(); updateMissionUI();
+      document.getElementById("menuOverlay").classList.remove("open");
+      const b = document.getElementById("stageBanner");
+      b.textContent = save.mode === "practice" ? "MODO PRÁCTICA · SIN CHOQUE MORTAL" : "CALENTAMIENTO XM · ESCUDO ACTIVO";
+      b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 2000);
+    }
+    document.getElementById("playBtn").addEventListener("click", startGame);
+
+    function renderShop() {
+      document.getElementById("shopCoins").textContent = save.coins; document.getElementById("coinsEl").textContent = `XM ${save.coins}`;
+      const grid = document.getElementById("shopGrid");
+      grid.innerHTML = SKINS.map(s => {
+        const owned = save.owned.includes(s.id), eq = save.skin === s.id;
+        return `<div class="box-item ${eq ? "equipped" : owned ? "unlocked" : "locked"}"><div class="box-title">${s.name}</div><div class="box-desc">${owned ? "Desbloqueada" : `Coste: ${s.price} XM`}</div><button class="shop-btn" data-skin="${s.id}">${eq ? "EQUIPADA" : owned ? "EQUIPAR" : `COMPRAR ${s.price}`}</button></div>`;
+      }).join("");
+      grid.querySelectorAll(".shop-btn").forEach(btn => btn.addEventListener("click", () => {
+        const sk = SKINS.find(x => x.id === btn.dataset.skin); if (!sk) return;
+        if (save.owned.includes(sk.id)) { save.skin = sk.id; persist(); renderShop(); applySkin3D(); }
+        else if (save.coins >= sk.price) { save.coins -= sk.price; save.owned.push(sk.id); save.skin = sk.id; persist(); renderShop(); applySkin3D(); }
+      }));
+    }
+    function renderMedals() {
+      const tiers = MEDAL_DEFS.map(m => getTier(m.id));
+      document.getElementById("medalCount").textContent = `${tiers.reduce((a, b) => a + b, 0)}/${MEDAL_DEFS.length * 3}`;
+      const grid = document.getElementById("medalsGrid");
+      grid.innerHTML = MEDAL_DEFS.map((m, idx) => {
+        const t = tiers[idx];
+        return `<div class="box-item ${t > 0 ? "unlocked" : "locked"}" data-medal="${m.id}"><div class="box-title">${m.icon} ${m.name} · ${TIER_NAMES[t]}</div><div class="box-desc">${m.desc} (${save.medalProg[m.id] || 0}/${m.steps[Math.min(2, t)]})</div></div>`;
+      }).join("");
+      grid.querySelectorAll(".box-item.unlocked").forEach(el => el.addEventListener("click", () => {
+        const def = MEDAL_DEFS.find(x => x.id === el.dataset.medal); if (def) triggerMedalFly(def, getTier(def.id));
+      }));
+    }
+    function syncModes() {
+      document.getElementById("modeEndless").classList.toggle("active", save.mode === "endless");
+      document.getElementById("modeSprint").classList.toggle("active", save.mode === "sprint");
+      document.getElementById("modePractice").classList.toggle("active", save.mode === "practice");
+      document.getElementById("timerEl").style.display = save.mode === "sprint" ? "inline-block" : "none";
+      document.getElementById("practiceEl").style.display = save.mode === "practice" ? "inline-block" : "none";
+    }
+    function syncMusicBtn() {
+      const labels = { xm: "XM", synth: "SYNTH", off: "MUTE" };
+      document.getElementById("musicBtn").textContent = labels[save.music] || "XM";
+    }
+    document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); });
+    document.getElementById("modeSprint").addEventListener("click", () => { save.mode = "sprint"; persist(); syncModes(); });
+    document.getElementById("modePractice").addEventListener("click", () => { save.mode = "practice"; persist(); syncModes(); });
+    document.querySelectorAll(".subtab").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+      ["play", "shop", "medals"].forEach(v => document.getElementById("view-" + v).style.display = v === btn.dataset.view ? "block" : "none");
+    }));
+    document.getElementById("menuHudBtn").addEventListener("click", () => { state.running = false; document.getElementById("menuOverlay").classList.add("open"); });
+    document.getElementById("medalPosBtn").addEventListener("click", () => { save.medalCenter = !save.medalCenter; persist(); syncMedalPosBtn(); });
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      const order = ["xm", "synth", "off"]; save.music = order[(order.indexOf(save.music) + 1) % order.length];
+      persist(); syncMusicBtn(); if (save.music !== "off") { ensureAudio(); startMusicLoop(); }
+    });
+
+    let last = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const spd = (state.running ? state.speed : 15) * (state.surgeActive > 0 ? 1.24 : 1);
+
+      sleepers.forEach(s => { s.position.z += spd * dt; if (s.position.z > 14) s.position.z -= 48 * 4.2; });
+      arches.forEach(a => { a.position.z += spd * dt; if (a.position.z > 16) a.position.z -= 7 * 28; });
+      towers.forEach(t => { t.position.z += spd * 0.72 * dt; if (t.position.z > 18) t.position.z -= 26 * 8.5; });
+      xmRings.forEach((r, i) => { r.position.x = playerGroup.position.x; r.rotation.z += dt * (i % 2 === 0 ? 1.2 : -1.4); });
+
+      if (state.running) {
+        state.elapsed += dt;
+        const targetSpd = save.mode === "practice" ? 26 : Math.min(68, 24 + Math.max(0, state.elapsed - 4) * 1.15);
+        state.speed += (targetSpd - state.speed) * Math.min(1, dt * 2.5);
+        state.score += dt * (state.surgeActive > 0 ? 52 : 22) * state.combo;
+        state.surge = Math.min(100, state.surge + dt * 8.5);
+        state.empCharge = Math.min(100, state.empCharge + dt * 7.2);
+        if (state.surgeActive > 0) state.surgeActive = Math.max(0, state.surgeActive - dt);
+        if (state.dashInvuln > 0) state.dashInvuln = Math.max(0, state.dashInvuln - dt);
+        if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - dt);
+        if (state.comboDecay > 0 && (state.comboDecay -= dt) <= 0) state.combo = 1;
+
+        if (save.mode === "sprint") {
+          state.timeLeft = Math.max(0, state.timeLeft - dt);
+          document.getElementById("timerEl").textContent = `${state.timeLeft.toFixed(1)}s`;
+          if (state.timeLeft <= 0) finishRun("¡Tiempo agotado en el Sprint!", true);
+        }
+
+        const newStage = Math.floor(state.score / 1600);
+        if (newStage > state.stage) {
+          state.stage = newStage; applyStage3D(state.stage);
+          const b = document.getElementById("stageBanner"); b.textContent = STAGES[state.stage % STAGES.length].name; b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1800);
+          addMedalProgress("stage3", state.stage + 1, "max");
+        }
+        addMedalProgress("first_run", Math.floor(state.score), "max");
+
+        const tx = LANE_X[state.lane];
+        playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 18);
+        playerGroup.rotation.z = (playerGroup.position.x - tx) * -0.14;
+        if (state.y > 0 || state.vy !== 0) { state.y += state.vy * dt; state.vy -= 42 * dt; if (state.y <= 0) { state.y = 0; state.vy = 0; } }
+        if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
+        const sliding = state.slideTimer > 0 && state.y < 0.2;
+        playerGroup.position.y = state.y;
+        playerGroup.scale.y += ((sliding ? 0.56 : 1) - playerGroup.scale.y) * Math.min(1, dt * 18);
+
+        aura.material.opacity = state.surgeActive > 0 ? 0.45 : state.dashInvuln > 0 ? 0.28 : 0;
+        aura.rotation.z += dt * 4;
+        rimLight.position.set(playerGroup.position.x, playerGroup.position.y + 2.5, 2);
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          spawnEntity();
+          state.spawnTimer = state.elapsed < 10 ? 0.72 : Math.max(0.46, 1.08 - (state.speed - 24) / 65);
+        }
+
+        for (let i = state.entities.length - 1; i >= 0; i--) {
+          const e = state.entities[i];
+          e.mesh.position.z += (e.type === "train" ? spd * 1.22 : e.type === "boss" ? spd * 0.78 : spd) * dt;
+          if (e.type === "orb") { e.mesh.rotation.y += dt * 4.5; if (state.magnetTimer > 0 && e.mesh.position.z > -32) e.mesh.position.x += (playerGroup.position.x - e.mesh.position.x) * Math.min(1, dt * 9); }
+          if (e.type === "magnet") e.mesh.rotation.y += dt * 3;
+
+          const dz = Math.abs(e.mesh.position.z), dx = Math.abs(playerGroup.position.x - e.mesh.position.x);
+          if (dz < e.len * 0.5 + 1.85 && dx < 1.45) {
+            if (e.type === "orb") {
+              state.score += 80 * state.combo; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 3.6;
+              addMedalProgress("combo5", state.combo, "max"); progressMission("xm", 1); state.surge = Math.min(100, state.surge + 24);
+              playTone(780, 0.1, "sine", 0.1, 1280); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
+            }
+            if (e.type === "magnet") {
+              state.magnetTimer = 9.0; showNearPop("IMÁN XM 9s"); playTone(640, 0.14, "sine", 0.1, 1120);
+              scene.remove(e.mesh); state.entities.splice(i, 1); continue;
+            }
+            if (state.surgeActive > 0 || state.dashInvuln > 0 || save.mode === "practice") {
+              if (e.type === "boss" && state.surgeActive <= 0 && save.mode !== "practice") { finishRun("El Guardia bloqueó tu dash."); break; }
+              state.shake = 0.25; state.score += (e.type === "boss" ? 500 : 140) * state.combo;
+              if (save.mode === "sprint") state.timeLeft = Math.min(60, state.timeLeft + (e.type === "boss" ? 6 : 2));
+              state.smashed++; addMedalProgress("smash3", 1); progressMission("smash", 1);
+              if (e.type === "boss") addMedalProgress("boss_hit", 1);
+              playTone(160, 0.16, "square", 0.12, 540); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
+            }
+            const okJump = e.type === "barrier" && state.y > 1.25, okSlide = e.type === "arch" && sliding;
+            if (!okJump && !okSlide) { finishRun(e.type === "boss" ? "Te embistió el Guardia." : "Chocaste en el riel."); break; }
+          } else if (e.type !== "orb" && e.type !== "magnet" && !e.nearDone && e.mesh.position.z > 2.2 && dx < 4.2) {
+            e.nearDone = true; state.nearCount++; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 3.8;
+            state.score += 110 * state.combo; state.surge = Math.min(100, state.surge + 18); state.empCharge = Math.min(100, state.empCharge + 22);
+            showNearPop(`NEAR MISS +${110 * state.combo}`); playTone(920, 0.08, "sine", 0.09, 1420);
+            addMedalProgress("near3", 1); progressMission("near", 1);
+          }
+          if (e.mesh.position.z > 16) { scene.remove(e.mesh); state.entities.splice(i, 1); }
+        }
+
+        const best = save.mode === "sprint" ? save.bestSprint : save.mode === "practice" ? (save.bestPractice || 0) : save.best;
+        document.getElementById("scoreEl").textContent = String(Math.floor(state.score));
+        document.getElementById("metaEl").textContent = `SECTOR ${state.stage + 1} · ${(state.speed / 34).toFixed(1)}x · RÉCORD ${best}`;
+        document.getElementById("comboEl").textContent = `COMBO x${state.combo}`;
+        document.getElementById("magnetEl").style.display = state.magnetTimer > 0 ? "inline-block" : "none";
+        document.getElementById("magnetEl").textContent = `IMÁN ${state.magnetTimer.toFixed(1)}s`;
+        document.getElementById("surgeFill").style.width = `${state.surgeActive > 0 ? (state.surgeActive / 4.8) * 100 : state.surge}%`;
+        document.getElementById("empBtn").textContent = state.empCharge >= 100 ? "EMP LISTO" : `EMP ${Math.floor(state.empCharge)}%`;
+      } else {
+        state.menuOrbit += dt * 0.65;
+        playerGroup.position.x = Math.sin(state.menuOrbit) * 1.4;
+      }
+
+      if (state.empWave > 0) {
+        state.empWave = Math.max(0, state.empWave - dt * 2.1);
+        const s = (1 - state.empWave) * 28 + 1;
+        empMesh.scale.set(s, s, 1); empMesh.position.x = playerGroup.position.x; empMesh.material.opacity = state.empWave * 0.85;
+      } else empMesh.material.opacity = 0;
+
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.4);
+      const orbitX = state.running ? 0 : Math.sin(state.menuOrbit * 0.7) * 2.2;
+      camera.position.x = playerGroup.position.x * 0.55 + orbitX + (Math.random() - 0.5) * state.shake;
+      camera.position.y = 5.4 + state.y * 0.25 + (Math.random() - 0.5) * state.shake;
+      camera.lookAt(playerGroup.position.x * 0.35, 1.3 + state.y * 0.15, -20);
+
+      renderer.render(scene, camera);
+    }
+
+    syncModes(); syncMusicBtn(); syncMedalPosBtn(); renderShop(); renderMedals(); applySkin3D(); updateMissionUI();
+    document.getElementById("metaEl").textContent = `SECTOR 1 · 0.7x · RÉCORD ${save.best}`;
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
