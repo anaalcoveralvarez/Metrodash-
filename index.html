@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v5.1 PRO</title>
+  <title>METRO DASH 3D // XM Scanner v5.2 PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -117,7 +117,7 @@
 
     .mission-bar {
       position: absolute;
-      top: 86px;
+      top: 108px;
       left: 10px;
       right: 10px;
       display: flex;
@@ -127,7 +127,7 @@
     }
     .mission-chip {
       font-family: var(--font-tech);
-      background: rgba(6, 15, 24, 0.82);
+      background: rgba(6, 15, 24, 0.84);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(103, 232, 249, 0.28);
       color: var(--paper);
@@ -184,7 +184,7 @@
       z-index: 8;
     }
     .stage-banner {
-      top: 116px;
+      top: 138px;
       background: rgba(6, 15, 24, 0.88);
       border: 1px solid var(--line);
       color: var(--xm);
@@ -193,7 +193,7 @@
       letter-spacing: 0.14em;
     }
     .near-pop {
-      top: 150px;
+      top: 172px;
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.95));
       color: var(--ink);
       padding: 5px 13px;
@@ -467,9 +467,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v5.1 // TECH-AUDIO</div>
+        <div class="tag">XM SCANNER v5.2 // MAGLEV-AUDIO</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Tipografía robótica, contraste sin quemar en la nave, reflejo de vía y audio con percusión.</p>
+        <p id="menuDesc">Trenes maglev aerodinámicos, guardias con blindaje, HUD sin solapes y audio con percusión.</p>
 
         <div class="mode-row">
           <button class="mode-btn active" id="modeEndless">INFINITO</button>
@@ -552,7 +552,6 @@
       { name: "SECTOR 06 · TÚNEL DE NEÓN",     sky: 0x04091a, fog: 0x0a1738, rail: 0x38bdf8, sun: 0xe879f9, tunnel: true  }
     ];
 
-    // Motor de audio WebAudio mejorado: bajo sidechain, hi-hat de ruido y pad ambiental
     let ac = null, noiseBuf = null, musicTimer = null, stepIdx = 0;
     const ARP_XM = [220, 261.63, 329.63, 440, 392, 329.63, 293.66, 392];
     const BASS_XM = [110, 110, 130.81, 130.81, 146.83, 146.83, 164.81, 146.83];
@@ -851,7 +850,6 @@
       towers.push(m);
     }
 
-    // Interceptor XM con contraste equilibrado (sin quemar a blanco)
     const playerGroup = new THREE.Group();
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.85, roughness: 0.22, emissive: 0x0e7490, emissiveIntensity: 0.25 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.55, roughness: 0.22, emissive: 0x22d3ee, emissiveIntensity: 0.65 });
@@ -1018,29 +1016,50 @@
       return g;
     }
 
+    // Trenes maglev aerodinámicos y guardias con blindaje (adiós a los cuadrados planos)
     function buildTrainMesh(colorHex, isBoss) {
       const g = new THREE.Group();
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(isBoss ? 2.3 : 2.04, isBoss ? 2.85 : 2.4, isBoss ? 8.2 : 9.0),
-        new THREE.MeshStandardMaterial({ color: isBoss ? 0x111827 : colorHex, metalness: 0.82, roughness: 0.22, emissive: isBoss ? 0xfb7185 : colorHex, emissiveIntensity: isBoss ? 0.5 : 0.22 })
+      const len = isBoss ? 8.2 : 9.0;
+      const w = isBoss ? 2.24 : 1.96;
+      const h = isBoss ? 2.35 : 1.95;
+
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0x0d1524, metalness: 0.9, roughness: 0.22 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: isBoss ? 1.15 : 0.75, roughness: 0.25, metalness: 0.65 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, len - 1.4), hullMat);
+      body.position.y = h * 0.5 + 0.22;
+
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(w * 0.62, 2.2, 4), accentMat);
+      nose.rotation.x = Math.PI / 2;
+      nose.rotation.y = Math.PI / 4;
+      nose.position.set(0, h * 0.45 + 0.22, len * 0.5 - 0.55);
+
+      const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, len - 1.2), accentMat);
+      stripeL.position.set(-w * 0.51, h * 0.68 + 0.22, 0);
+      const stripeR = stripeL.clone(); stripeR.position.x = w * 0.51;
+
+      const roofRail = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, 0.16, len - 2.4), accentMat);
+      roofRail.position.set(0, h + 0.3, -0.2);
+
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.72, 0.34, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 1.45 })
       );
-      base.position.y = isBoss ? 1.55 : 1.32;
-      const cabinWin = new THREE.Mesh(
-        new THREE.BoxGeometry(1.72, 0.52, 0.2),
-        new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x22d3ee, emissiveIntensity: 1.25 })
-      );
-      cabinWin.position.set(0, 1.95, isBoss ? 4.12 : 4.52);
-      const lampL = new THREE.Mesh(
-        new THREE.BoxGeometry(0.34, 0.22, 0.18),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 1.5 })
-      );
-      lampL.position.set(-0.64, 0.95, isBoss ? 4.15 : 4.55);
-      const lampR = lampL.clone(); lampR.position.x = 0.64;
-      g.add(base, cabinWin, lampL, lampR);
+      visor.position.set(0, h * 0.72 + 0.22, len * 0.5 - 1.15);
+
+      const lampL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      lampL.position.set(-0.56, 0.78, len * 0.5 + 0.18);
+      const lampR = lampL.clone(); lampR.position.x = 0.56;
+
+      g.add(body, nose, stripeL, stripeR, roofRail, visor, lampL, lampR);
+
       if (isBoss) {
-        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshBasicMaterial({ color: 0xfb7185, wireframe: true }));
-        core.position.set(0, 2.35, 4.4);
-        g.add(core);
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 4.2), accentMat);
+        wingL.position.set(-w * 0.78, 1.25, 0.4); wingL.rotation.z = -0.35;
+        const wingR = wingL.clone(); wingR.position.x = w * 0.78; wingR.rotation.z = 0.35;
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: 0xfb7185, wireframe: true }));
+        core.position.set(0, h + 1.05, len * 0.35);
+        g.add(wingL, wingR, core);
         g.userData.core = core;
       }
       return g;
