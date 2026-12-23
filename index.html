@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v5.2 PRO</title>
+  <title>METRO DASH 3D // XM Scanner v5.3 PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -271,7 +271,7 @@
       position: absolute;
       inset: auto 10px 12px 10px;
       display: grid;
-      grid-template-columns: 0.9fr 1fr 1.15fr 0.9fr;
+      grid-template-columns: 1.38fr 0.78fr 0.95fr 1.38fr;
       gap: 6px;
       z-index: 6;
     }
@@ -282,13 +282,18 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       color: var(--paper);
-      border-radius: 15px;
-      padding: 12px 5px;
-      font-size: 10px;
+      border-radius: 16px;
+      padding: 15px 6px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
     }
-    .t-btn:active { transform: scale(0.96); background: rgba(34, 211, 238, 0.25); }
+    .t-btn.dash {
+      font-size: 12px;
+      border-color: rgba(34, 211, 238, 0.72);
+      background: rgba(8, 30, 46, 0.78);
+    }
+    .t-btn:active { transform: scale(0.95); background: rgba(34, 211, 238, 0.3); }
     .t-btn.surge { border-color: rgba(253, 224, 71, 0.75); color: var(--gold); }
     .t-btn.emp { border-color: rgba(52, 211, 153, 0.75); color: var(--enlightened); }
 
@@ -459,17 +464,17 @@
     </div>
 
     <div class="touch-bar">
-      <button class="t-btn" id="leftBtn">◀ DASH</button>
+      <button class="t-btn dash" id="leftBtn">◀ DASH</button>
       <button class="t-btn emp" id="empBtn">EMP</button>
       <button class="t-btn surge" id="surgeBtn">OVERDRIVE</button>
-      <button class="t-btn" id="rightBtn">DASH ▶</button>
+      <button class="t-btn dash" id="rightBtn">DASH ▶</button>
     </div>
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v5.2 // MAGLEV-AUDIO</div>
+        <div class="tag">XM SCANNER v5.3 // SNAP-DASH</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Trenes maglev aerodinámicos, guardias con blindaje, HUD sin solapes y audio con percusión.</p>
+        <p id="menuDesc">Botones DASH más grandes, respuesta instantánea al cambiar de carril y gestos más sensibles.</p>
 
         <div class="mode-row">
           <button class="mode-btn active" id="modeEndless">INFINITO</button>
@@ -1016,7 +1021,6 @@
       return g;
     }
 
-    // Trenes maglev aerodinámicos y guardias con blindaje (adiós a los cuadrados planos)
     function buildTrainMesh(colorHex, isBoss) {
       const g = new THREE.Group();
       const len = isBoss ? 8.2 : 9.0;
@@ -1100,9 +1104,9 @@
       if (!state.running) return;
       const n = Math.max(0, Math.min(2, state.lane + dir));
       if (n !== state.lane) {
-        state.lane = n; state.dashInvuln = 0.28;
+        state.lane = n; state.dashInvuln = 0.18;
         burstSparks(playerGroup.position.x, state.y + 0.9, 1.8, activeTrimHex, 8);
-        playTone(340, 0.08, "triangle", 0.08, 620);
+        playTone(340, 0.06, "triangle", 0.08, 620);
       }
     }
     function jump() { if (state.running && state.y <= 0.05) { state.vy = 14.5; playTone(260, 0.13, "sine", 0.09, 720); } }
@@ -1133,8 +1137,8 @@
     canvas.addEventListener("pointerup", e => {
       if (!ptrStart || !state.running) return;
       const dx = e.clientX - ptrStart.x, dy = e.clientY - ptrStart.y;
-      if (Math.hypot(dx, dy) < 24) shiftLane(e.clientX < frame.clientWidth / 2 ? -1 : 1);
-      else if (Math.abs(dy) > Math.abs(dx)) { if (dy < -24) jump(); else slide(); }
+      if (Math.hypot(dx, dy) < 14) shiftLane(e.clientX < frame.clientWidth / 2 ? -1 : 1);
+      else if (Math.abs(dy) > Math.abs(dx)) { if (dy < -14) jump(); else slide(); }
       else shiftLane(dx < 0 ? -1 : 1);
       ptrStart = null;
     });
@@ -1146,10 +1150,14 @@
       if (e.key === "e" || e.key === "E") triggerEmp();
       if (e.key === "Shift") triggerSurge();
     });
-    document.getElementById("leftBtn").addEventListener("click", () => shiftLane(-1));
-    document.getElementById("rightBtn").addEventListener("click", () => shiftLane(1));
-    document.getElementById("empBtn").addEventListener("click", triggerEmp);
-    document.getElementById("surgeBtn").addEventListener("click", triggerSurge);
+    const bindInstant = (id, fn) => {
+      const el = document.getElementById(id);
+      el.addEventListener("pointerdown", e => { e.preventDefault(); fn(); });
+    };
+    bindInstant("leftBtn", () => shiftLane(-1));
+    bindInstant("rightBtn", () => shiftLane(1));
+    bindInstant("empBtn", triggerEmp);
+    bindInstant("surgeBtn", triggerSurge);
 
     function finishRun(reason, sprintDone = false) {
       state.running = false; state.shake = 0.6; vibrate(sprintDone ? [60, 40, 80] : [160, 70, 220]);
@@ -1289,17 +1297,17 @@
         addMedalProgress("first_run", Math.floor(state.score), "max");
 
         const tx = LANE_X[state.lane];
-        playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 18);
-        const bank = (playerGroup.position.x - tx) * -0.16;
+        playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 46);
+        const bank = (playerGroup.position.x - tx) * -0.14;
         playerGroup.rotation.z = bank;
         wingL.rotation.z = 0.24 + bank * 0.7;
         wingR.rotation.z = -0.24 + bank * 0.7;
-        playerGroup.rotation.y += (0 - playerGroup.rotation.y) * Math.min(1, dt * 10);
+        playerGroup.rotation.y += (0 - playerGroup.rotation.y) * Math.min(1, dt * 14);
         if (state.y > 0 || state.vy !== 0) { state.y += state.vy * dt; state.vy -= 42 * dt; if (state.y <= 0) { state.y = 0; state.vy = 0; } }
         if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
         const sliding = state.slideTimer > 0 && state.y < 0.2;
         playerGroup.position.y = state.y;
-        playerGroup.scale.y += ((sliding ? 0.56 : 1) - playerGroup.scale.y) * Math.min(1, dt * 18);
+        playerGroup.scale.y += ((sliding ? 0.56 : 1) - playerGroup.scale.y) * Math.min(1, dt * 24);
         canopy.rotation.y = (playerGroup.position.x - tx) * -0.35;
 
         if (state.dashInvuln > 0 || state.surgeActive > 0) {
