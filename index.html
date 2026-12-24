@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v5.8.2 FLUID</title>
+  <title>METRO DASH 3D // XM Scanner v5.8.3 CLEAN</title>
   <meta name="application-name" content="METRO DASH 3D" />
   <meta name="apple-mobile-web-app-title" content="METRO DASH 3D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +17,7 @@
       --enlightened: #34d399;
       --resistance: #fb7185;
       --gold: #fde047;
-      --glass: rgba(7, 18, 30, 0.68);
+      --glass: rgba(7, 18, 30, 0.7);
       --line: rgba(103, 232, 249, 0.34);
       --font-tech: "Orbitron", "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -55,7 +55,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 3;
-      background: linear-gradient(180deg, rgba(3, 8, 16, 0.32) 0%, transparent 18%, transparent 82%, rgba(3, 8, 16, 0.42) 100%);
+      background: linear-gradient(180deg, rgba(3, 8, 16, 0.28) 0%, transparent 18%, transparent 82%, rgba(3, 8, 16, 0.38) 100%);
     }
 
     .speed-vignette {
@@ -65,18 +65,18 @@
       z-index: 4;
       opacity: 0;
       transition: opacity 0.25s ease;
-      box-shadow: inset 0 0 80px rgba(253, 224, 71, 0.32), inset 0 0 32px rgba(34, 211, 238, 0.24);
+      box-shadow: inset 0 0 70px rgba(253, 224, 71, 0.26), inset 0 0 28px rgba(34, 211, 238, 0.2);
     }
     .speed-vignette.hot { opacity: 1; }
 
     .warp-flash {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(236, 254, 255, 0.85) 0%, rgba(34, 211, 238, 0.38) 45%, transparent 78%);
+      background: radial-gradient(circle, rgba(236, 254, 255, 0.8) 0%, rgba(34, 211, 238, 0.32) 45%, transparent 78%);
       opacity: 0;
       pointer-events: none;
       z-index: 9;
-      transition: opacity 0.35s ease-out;
+      transition: opacity 0.32s ease-out;
     }
     .warp-flash.show { opacity: 1; }
 
@@ -84,8 +84,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 120px;
-      height: 120px;
+      width: 110px;
+      height: 110px;
       transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
       border: 2px solid var(--xm);
       clip-path: polygon(50% 0%, 100% 85%, 0% 85%);
@@ -93,11 +93,11 @@
       pointer-events: none;
       z-index: 7;
     }
-    .glyph-flash.show { animation: glyphPulse 0.85s ease-out forwards; }
+    .glyph-flash.show { animation: glyphPulse 0.8s ease-out forwards; }
     @keyframes glyphPulse {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
-      25% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05) rotate(30deg); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.38) rotate(85deg); }
+      25% { opacity: 0.75; transform: translate(-50%, -50%) scale(1.04) rotate(25deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.32) rotate(75deg); }
     }
 
     .hud {
@@ -152,15 +152,18 @@
     }
     .mission-chip {
       font-family: var(--font-tech);
-      background: rgba(6, 15, 24, 0.88);
-      border: 1px solid rgba(253, 224, 71, 0.45);
+      background: rgba(6, 15, 24, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.52);
       color: var(--paper);
-      padding: 5px 13px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-align: center;
+      font-size: 9.2px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
@@ -301,7 +304,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.14), rgba(3, 7, 13, 0.72) 75%);
+      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.14), rgba(3, 7, 13, 0.74) 75%);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -315,32 +318,32 @@
     .card {
       position: relative;
       width: 100%;
-      max-width: 412px;
+      max-width: 400px;
       max-height: 90dvh;
       overflow-y: auto;
-      background: linear-gradient(165deg, rgba(8, 24, 38, 0.94), rgba(4, 12, 22, 0.96));
+      background: linear-gradient(165deg, rgba(8, 24, 38, 0.95), rgba(4, 12, 22, 0.97));
       border: 1px solid rgba(34, 211, 238, 0.48);
-      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-      padding: 20px 18px;
+      border-radius: 18px;
+      padding: 18px 16px;
       color: var(--paper);
       text-align: center;
     }
-    .brief-card { text-align: left; padding: 20px; }
-    .brief-head { text-align: center; margin-bottom: 12px; }
-    .brief-title { font-family: var(--font-tech); margin: 0; font-size: 19px; font-weight: 900; letter-spacing: 0.1em; color: var(--xm); }
-    .brief-block { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(103, 232, 249, 0.24); border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; }
-    .brief-lbl { font-family: var(--font-tech); font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 4px; }
-    .brief-txt { font-size: 12px; line-height: 1.45; color: rgba(236, 254, 255, 0.9); margin: 0; }
+    .brief-card { text-align: left; padding: 18px; }
+    .brief-head { text-align: center; margin-bottom: 10px; }
+    .brief-title { font-family: var(--font-tech); margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 0.08em; color: var(--xm); }
+    .brief-block { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(103, 232, 249, 0.22); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+    .brief-lbl { font-family: var(--font-tech); font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 3px; }
+    .brief-txt { font-size: 12px; line-height: 1.4; color: rgba(236, 254, 255, 0.92); margin: 0; }
     .brief-go {
       width: 100%;
       margin-top: 6px;
       font-family: var(--font-tech);
       border: none;
-      border-radius: 10px;
-      padding: 13px 12px;
+      border-radius: 12px;
+      padding: 12px;
       font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       cursor: pointer;
       color: var(--ink);
       background: linear-gradient(135deg, var(--xm), var(--enlightened) 55%, var(--gold));
@@ -349,61 +352,71 @@
     .tag {
       font-family: var(--font-tech);
       display: inline-block;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.18em;
-      padding: 4px 12px;
-      border-radius: 4px;
+      letter-spacing: 0.16em;
+      padding: 3px 10px;
+      border-radius: 999px;
       background: rgba(34, 211, 238, 0.12);
       color: var(--xm);
-      border: 1px solid rgba(34, 211, 238, 0.55);
-      margin-bottom: 10px;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      margin-bottom: 8px;
     }
-    h1 { font-family: var(--font-tech); margin: 0 0 8px; font-size: 25px; font-weight: 900; letter-spacing: 0.14em; color: #f0f9ff; }
-    p { margin: 0 0 12px; font-size: 12px; color: rgba(236, 254, 255, 0.84); line-height: 1.45; }
+    h1 { font-family: var(--font-tech); margin: 0 0 6px; font-size: 23px; font-weight: 900; letter-spacing: 0.12em; color: #f0f9ff; }
+    p { margin: 0 0 10px; font-size: 11.5px; color: rgba(236, 254, 255, 0.84); line-height: 1.4; }
 
-    .run-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .stat-box { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(103, 232, 249, 0.24); border-radius: 8px; padding: 7px 6px; }
+    .run-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .stat-box { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(103, 232, 249, 0.22); border-radius: 8px; padding: 6px; }
     .stat-val { font-family: var(--font-tech); font-size: 13px; font-weight: 900; color: var(--gold); }
     .stat-lbl { font-size: 9px; opacity: 0.78; margin-top: 2px; }
 
     .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .world-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .compact-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .compact-select {
+      font-family: var(--font-tech);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 9.5px;
+      font-weight: 800;
+      outline: none;
+    }
+    .compact-select option { background: #071626; color: var(--paper); }
+
     .mode-btn {
       font-family: var(--font-tech);
       background: rgba(255,255,255,0.05);
       border: 1px solid var(--line);
       color: var(--paper);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 4px;
       font-size: 9px;
       font-weight: 800;
       cursor: pointer;
     }
     .mode-btn.active { background: var(--enlightened); color: var(--ink); border-color: var(--enlightened); }
-    .mode-btn.fac-enl.active { background: var(--enlightened); color: var(--ink); border-color: var(--enlightened); }
-    .mode-btn.fac-res.active { background: var(--resistance); color: var(--ink); border-color: var(--resistance); }
-    .mode-btn.fac-xm.active { background: var(--xm); color: var(--ink); border-color: var(--xm); }
 
-    .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .subtab {
       font-family: var(--font-tech);
       background: rgba(255,255,255,0.05);
       border: 1px solid var(--line);
       color: var(--paper);
-      border-radius: 8px;
-      padding: 8px 4px;
-      font-size: 9.5px;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 9px;
       font-weight: 800;
       cursor: pointer;
     }
     .subtab.active { background: var(--xm); color: var(--ink); border-color: var(--xm); }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left; margin-bottom: 10px; }
     .box-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(103, 232, 249, 0.2); border-radius: 10px; padding: 8px 9px; cursor: pointer; }
     .box-item.unlocked, .box-item.equipped { border-color: rgba(253, 224, 71, 0.75); background: rgba(253, 224, 71, 0.11); }
     .box-item.locked { opacity: 0.56; }
-    .box-title { font-family: var(--font-tech); font-size: 10px; font-weight: 800; color: var(--gold); }
+    .box-title { font-family: var(--font-tech); font-size: 9.5px; font-weight: 800; color: var(--gold); }
     .box-desc { font-size: 10px; color: rgba(236,254,255,0.78); margin-top: 3px; }
     .shop-btn {
       font-family: var(--font-tech);
@@ -411,11 +424,11 @@
       font-size: 9px; font-weight: 900; cursor: pointer; background: var(--xm); color: var(--ink);
     }
 
-    .action-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 7px; }
+    .action-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 7px; }
     .play-btn, .tunnel-btn {
       font-family: var(--font-tech);
-      border: none; border-radius: 10px; padding: 13px 10px;
-      font-size: 11.5px; font-weight: 900; cursor: pointer;
+      border: none; border-radius: 12px; padding: 12px 10px;
+      font-size: 11px; font-weight: 900; cursor: pointer;
     }
     .play-btn { color: var(--ink); background: linear-gradient(135deg, var(--xm), var(--enlightened) 55%, var(--gold)); }
     .tunnel-btn { color: var(--paper); background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(232, 121, 249, 0.7); }
@@ -432,7 +445,7 @@
     <div class="hud">
       <div class="hud-box">
         <div class="score" id="scoreEl">0</div>
-        <div class="meta" id="metaEl">NIV 1 · 0.7x · RÉCORD 0</div>
+        <div class="meta" id="metaEl">NIV 1 · 0.6x · RÉCORD 0</div>
         <div class="hud-pills">
           <span class="pill combo" id="comboEl">COMBO x1</span>
           <span class="pill" id="coinsEl">XM 0</span>
@@ -453,7 +466,7 @@
       </div>
     </div>
 
-    <div class="mission-bar"><div class="mission-chip" id="missionChip">TAREA: VE AL ARO DORADO Y COGE XM (0/8)</div></div>
+    <div class="mission-bar"><div class="mission-chip" id="missionChip">COGE 8 XM EN EL ARO (0/8)</div></div>
     <div class="stage-banner" id="stageBanner">NIVEL 1 · URBAN SCANNER</div>
     <div class="near-pop" id="nearPop">NEAR MISS +110</div>
 
@@ -472,7 +485,7 @@
     <div class="overlay" id="briefOverlay">
       <div class="card brief-card">
         <div class="brief-head">
-          <div class="tag" id="briefTag">BRIEFING (1/4) // PAUSA TÁCTICA</div>
+          <div class="tag" id="briefTag">BRIEFING (1/4)</div>
           <h2 class="brief-title" id="briefTitle">NIVEL 1 · URBAN SCANNER</h2>
         </div>
         <div class="brief-block">
@@ -480,7 +493,7 @@
           <p class="brief-txt" id="briefEnv"></p>
         </div>
         <div class="brief-block">
-          <div class="brief-lbl">TAREA ACTIVA</div>
+          <div class="brief-lbl">OBJETIVO</div>
           <p class="brief-txt" id="briefGoal"></p>
         </div>
         <button class="brief-go" id="briefGoBtn">ENTRAR (6s)</button>
@@ -489,9 +502,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v5.8.2 // FLUID</div>
+        <div class="tag">XM SCANNER v5.8.3 // CLEAN</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Nave limpia (sin cubo), ritmo legible y rendimiento fluido en móvil.</p>
+        <p id="menuDesc">CF en contorno fino, tareas directas y ritmo fluido.</p>
 
         <div class="run-stats" id="runStats" style="display:none;">
           <div class="stat-box"><div class="stat-val" id="statNear">0</div><div class="stat-lbl">NEAR MISS</div></div>
@@ -505,36 +518,37 @@
           <button class="mode-btn" id="modePractice">PRÁCTICA</button>
         </div>
 
-        <div class="world-row">
-          <button class="mode-btn active" data-world="0">N1 CIUDAD</button>
-          <button class="mode-btn" data-world="1">N2 SHAPER</button>
-          <button class="mode-btn" data-world="2">N3 MACHINA</button>
-          <button class="mode-btn" data-world="3">N4 VOID</button>
-        </div>
-
-        <div class="mode-row">
-          <button class="mode-btn fac-xm active" data-faction="xm">SCANNER XM</button>
-          <button class="mode-btn fac-enl" data-faction="enl">ENL</button>
-          <button class="mode-btn fac-res" data-faction="res">RES</button>
+        <div class="compact-row">
+          <select class="compact-select" id="worldSelect" aria-label="Nivel inicial">
+            <option value="0">Nivel 1 · Ciudad</option>
+            <option value="1">Nivel 2 · Shaper</option>
+            <option value="2">Nivel 3 · Machina</option>
+            <option value="3">Nivel 4 · Void</option>
+          </select>
+          <select class="compact-select" id="factionSelect" aria-label="Facción">
+            <option value="xm">Scanner XM</option>
+            <option value="enl">Enlightened</option>
+            <option value="res">Resistance</option>
+          </select>
         </div>
 
         <div class="subtabs">
-          <button class="subtab active" data-view="play">RESUMEN</button>
+          <button class="subtab active" data-view="play">CONTROLES</button>
           <button class="subtab" data-view="shop">SKINS (<span id="shopCoins">0</span>)</button>
           <button class="subtab" data-view="medals">MEDALLAS (<span id="medalCount">0/24</span>)</button>
         </div>
 
         <div id="view-play">
-          <p style="font-size:11.5px; margin-bottom:12px;">
-            <b>Desliza</b> o botones · <b>Arriba/W</b> saltar · <b>Abajo/S</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive · <b>P</b> pausa.
+          <p style="font-size:11px; margin-bottom:10px;">
+            <b>Desliza</b> o botones · <b>W/↑</b> saltar · <b>S/↓</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive.
           </p>
         </div>
         <div id="view-shop" style="display:none;"><div class="grid-2" id="shopGrid"></div></div>
         <div id="view-medals" style="display:none;"><div class="grid-2" id="medalsGrid"></div></div>
 
         <div class="action-row">
-          <button class="play-btn" id="playBtn">ACTIVAR ESCÁNER</button>
-          <button class="tunnel-btn" id="tunnelBtn">SALTO VOID</button>
+          <button class="play-btn" id="playBtn">JUGAR</button>
+          <button class="tunnel-btn" id="tunnelBtn">IR A VOID</button>
         </div>
       </div>
     </div>
@@ -574,26 +588,26 @@
       {
         name: "NIVEL 1 · URBAN SCANNER",
         sky: 0x130b1c, fog: 0x241333, rail: 0x22d3ee, sun: 0xffa94d, ground: 0x0b1220, isVoid: false,
-        env: "Autopista nocturna con rascacielos y tótems de portal.",
-        goal: "Sigue el aro dorado en el suelo para coger XM. Si ves una valla roja, salta."
+        env: "Autopista nocturna con rascacielos y tótems.",
+        goal: "Sigue el aro dorado y salta las vallas rojas."
       },
       {
         name: "NIVEL 2 · SHAPER SANCTUARY",
         sky: 0x051a19, fog: 0x0b332e, rail: 0x34d399, sun: 0x6ee7b7, ground: 0x082a26, isVoid: false,
-        env: "Puente esmeralda con monolitos y haces de enlace.",
-        goal: "Mantén el combo (dura más) y pasa cerca de trenes para sumar Near Miss."
+        env: "Puente esmeralda con monolitos.",
+        goal: "Roza trenes sin chocar para sumar Near Miss."
       },
       {
         name: "NIVEL 3 · MACHINA CORE",
         sky: 0x1c060c, fog: 0x360b16, rail: 0xfb7185, sun: 0xff5e7e, ground: 0x210710, isVoid: false,
-        env: "Sector carmesí con arcos y oleadas rápidas.",
-        goal: "Usa EMP (E) o Overdrive (Shift) cuando el medidor esté lleno para limpiar la pista."
+        env: "Sector carmesí con arcos y oleadas.",
+        goal: "Usa EMP o Overdrive cuando esté lleno."
       },
       {
         name: "NIVEL 4 · GLYPH VOID",
         sky: 0x030714, fog: 0x09132e, rail: 0x38bdf8, sun: 0xe879f9, ground: 0x060d21, isVoid: true,
-        env: "Espacio profundo con anillos de neón.",
-        goal: "Conduce limpio por el carril del aro dorado hasta cerrar el ciclo."
+        env: "Túnel de neón en espacio profundo.",
+        goal: "Mantén el carril del aro dorado hasta cerrar."
       }
     ];
 
@@ -781,7 +795,7 @@
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(frame.clientWidth * 0.75, frame.clientHeight * 0.75), isMobile ? 0.25 : 0.45, 0.4, 0.85);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(frame.clientWidth * 0.75, frame.clientHeight * 0.75), isMobile ? 0.22 : 0.42, 0.4, 0.85);
     composer.addPass(bloomPass);
 
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.25));
@@ -794,10 +808,16 @@
     const ground = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.6, 220), groundMat);
     ground.position.set(0, -0.3, -90); scene.add(ground);
 
-    const cfShape = new THREE.Shape(); cfShape.moveTo(0, -14); cfShape.lineTo(-7.6, 6); cfShape.lineTo(7.6, 6); cfShape.closePath();
-    const cfMat = new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 });
-    const cfMesh = new THREE.Mesh(new THREE.ShapeGeometry(cfShape), cfMat);
-    cfMesh.rotation.x = -Math.PI / 2; cfMesh.position.set(0, 0.14, -6); scene.add(cfMesh);
+    // Campo de Control (CF) como contorno fino en el suelo (sin relleno sólido)
+    const cfPts = [
+      new THREE.Vector3(0, 0.18, -19),
+      new THREE.Vector3(-7.4, 0.18, -1.5),
+      new THREE.Vector3(7.4, 0.18, -1.5)
+    ];
+    const cfGeo = new THREE.BufferGeometry().setFromPoints(cfPts);
+    const cfOutlineMat = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
+    const cfOutline = new THREE.LineLoop(cfGeo, cfOutlineMat);
+    scene.add(cfOutline);
 
     const anomalyRing = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.42, 28), new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
     anomalyRing.rotation.x = -Math.PI / 2; anomalyRing.position.set(0, 0.18, -12); scene.add(anomalyRing);
@@ -878,7 +898,6 @@
     const ribbonL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 5.2), ribbonMat); ribbonL.position.set(-0.48, 0.78, 4.9);
     const ribbonR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 5.2), ribbonMat); ribbonR.position.set(0.48, 0.78, 4.9);
 
-    // Aro suave en el suelo en lugar de la malla cuadrada encima de la nave
     const groundRingMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0 });
     const groundRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.85, 32), groundRingMat);
     groundRing.rotation.x = -Math.PI / 2;
@@ -912,7 +931,7 @@
     function applyFactionUI() {
       const fac = FACTIONS[save.faction] || FACTIONS.xm;
       document.documentElement.style.setProperty("--xm", fac.css);
-      document.querySelectorAll("[data-faction]").forEach(btn => btn.classList.toggle("active", btn.dataset.faction === save.faction));
+      document.getElementById("factionSelect").value = save.faction;
     }
     function applySkin3D() {
       const sk = SKINS.find(s => s.id === save.skin) || SKINS[0];
@@ -923,7 +942,8 @@
       ribbonMat.color.setHex(activeTrimHex);
       ribMat.color.setHex(fac.hex);
       curbMat.color.setHex(fac.hex);
-      rimLight.color.setHex(activeTrimHex); cfMat.color.setHex(fac.hex);
+      rimLight.color.setHex(activeTrimHex);
+      cfOutlineMat.color.setHex(fac.hex);
     }
     function applyWorld3D(idx) {
       const wIdx = idx % WORLDS.length;
@@ -936,7 +956,8 @@
       shaperGroup.visible = wIdx === 1;
       machinaGroup.visible = wIdx === 2;
       voidGroup.visible = wIdx === 3;
-      document.querySelectorAll("[data-world]").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.world) === wIdx));
+      cfOutline.visible = !w.isVoid;
+      document.getElementById("worldSelect").value = String(wIdx);
     }
     function resize() {
       const w = frame.clientWidth, h = frame.clientHeight;
@@ -948,9 +969,9 @@
     window.addEventListener("resize", resize); resize();
 
     const MISSIONS = [
-      { id: "xm",    label: "SIGUE EL ARO DORADO Y COGE XM", target: 8, reward: 60 },
-      { id: "near",  label: "PASA CERCA DE UN TREN (NEAR MISS)", target: 2, reward: 75 },
-      { id: "smash", label: "ROMPE BLANCOS CON DASH O EMP", target: 2, reward: 80 }
+      { id: "xm",    label: "COGE XM EN EL ARO", target: 8, reward: 60 },
+      { id: "near",  label: "ROZA TRENES",        target: 2, reward: 75 },
+      { id: "smash", label: "ROMPE BLANCOS",      target: 2, reward: 80 }
     ];
 
     const state = {
@@ -974,9 +995,7 @@
       state.levelBrief = true;
       clearInterval(briefCountdownTimer);
 
-      document.getElementById("briefTag").textContent = isJump
-        ? `SALTO DE PORTAL (${worldIdx + 1}/${WORLDS.length}) // PAUSA TÁCTICA`
-        : `BRIEFING (${worldIdx + 1}/${WORLDS.length}) // PAUSA TÁCTICA`;
+      document.getElementById("briefTag").textContent = isJump ? `SALTO (${worldIdx + 1}/4)` : `BRIEFING (${worldIdx + 1}/4)`;
       document.getElementById("briefTitle").textContent = w.name;
       document.getElementById("briefEnv").textContent = w.env;
       document.getElementById("briefGoal").textContent = w.goal;
@@ -1005,7 +1024,7 @@
 
     function updateMissionUI() {
       const m = MISSIONS[state.missionIdx % MISSIONS.length];
-      document.getElementById("missionChip").textContent = `TAREA: ${m.label} (${Math.min(m.target, state.missionProg)}/${m.target}) · +${m.reward} XM`;
+      document.getElementById("missionChip").textContent = `${m.label} (${Math.min(m.target, state.missionProg)}/${m.target}) · +${m.reward} XM`;
     }
     function progressMission(type, amt = 1) {
       if (save.mode === "practice") return;
@@ -1013,7 +1032,7 @@
       if (m.id !== type) return;
       state.missionProg += amt;
       if (state.missionProg >= m.target) {
-        save.coins += m.reward; persist(); renderShop(); showNearPop(`TAREA LISTA +${m.reward} XM`);
+        save.coins += m.reward; persist(); renderShop(); showNearPop(`+${m.reward} XM`);
         state.missionIdx++; state.missionProg = 0;
       }
       updateMissionUI();
@@ -1127,7 +1146,7 @@
       document.getElementById("runStats").style.display = "grid";
       document.getElementById("statNear").textContent = String(state.nearCount); document.getElementById("statSmash").textContent = String(state.smashed); document.getElementById("statXm").textContent = `+${earned}`;
       document.getElementById("menuTitle").textContent = sprintDone ? "SPRINT COMPLETADO" : "ENLACE ROTO";
-      document.getElementById("menuDesc").textContent = `${reason} Puntos: ${finalScore}${earned ? ` · +${earned} XM` : " · Sin recompensa en Práctica"}.`;
+      document.getElementById("menuDesc").textContent = `${reason} Puntos: ${finalScore}${earned ? ` · +${earned} XM` : " · Práctica"}.`;
       document.getElementById("playBtn").textContent = "REINTENTAR"; document.getElementById("menuOverlay").classList.add("open");
     }
 
@@ -1177,11 +1196,13 @@
     }
     function syncMusicBtn() { const labels = { xm: "XM", synth: "SYNTH", pulse: "PULSE", off: "MUTE" }; document.getElementById("musicBtn").textContent = labels[save.music] || "XM"; }
 
-    document.querySelectorAll("[data-world]").forEach(btn => btn.addEventListener("click", () => {
-      state.selectedStartWorld = Number(btn.dataset.world);
+    document.getElementById("worldSelect").addEventListener("change", e => {
+      state.selectedStartWorld = Number(e.target.value);
       applyWorld3D(state.selectedStartWorld);
-    }));
-    document.querySelectorAll("[data-faction]").forEach(btn => btn.addEventListener("click", () => { save.faction = btn.dataset.faction; persist(); applyFactionUI(); applySkin3D(); }));
+    });
+    document.getElementById("factionSelect").addEventListener("change", e => {
+      save.faction = e.target.value; persist(); applyFactionUI(); applySkin3D();
+    });
     document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); });
     document.getElementById("modeSprint").addEventListener("click", () => { save.mode = "sprint"; persist(); syncModes(); });
     document.getElementById("modePractice").addEventListener("click", () => { save.mode = "practice"; persist(); syncModes(); });
@@ -1218,7 +1239,7 @@
           arches.forEach(a => { a.position.z += spd * dt; if (a.position.z > 16) a.position.z -= 6 * 32; });
           towers.forEach(t => { t.position.z += spd * 0.72 * dt; if (t.position.z > 18) t.position.z -= 20 * 10.5; });
         }
-        if (shaperGroup.visible) monoliths.forEach((m, idx) => { m.position.z += spd * 0.78 * dt; m.rotation.y += dt * 0.5; if (m.position.z > 18) m.position.z -= 12 * 16; });
+        if (shaperGroup.visible) monoliths.forEach((m) => { m.position.z += spd * 0.78 * dt; m.rotation.y += dt * 0.5; if (m.position.z > 18) m.position.z -= 12 * 16; });
         if (machinaGroup.visible) machinaSpikes.forEach(m => { m.position.z += spd * 0.9 * dt; if (m.position.z > 18) m.position.z -= 10 * 20; });
         if (voidGroup.visible) voidRings.forEach(tr => { tr.position.z += spd * 1.1 * dt; tr.rotation.z += dt * 1.4; if (tr.position.z > 16) tr.position.z -= 12 * 16; });
       }
@@ -1229,20 +1250,20 @@
       anomalyRing.position.x = LANE_X[state.anomalyLane]; anomalyRing.rotation.z += dt * 1.8;
       anomalyRing.material.opacity = activeSim ? (0.45 + 0.2 * Math.sin(now * 0.007)) : 0.14;
 
-      const cfActive = activeSim && state.combo >= 4;
-      cfMat.opacity += ((cfActive ? 0.15 : 0) - cfMat.opacity) * Math.min(1, dt * 5);
-      cfMesh.position.x = playerGroup.position.x * 0.45;
-      document.getElementById("cfEl").style.display = cfActive ? "inline-block" : "none";
+      const cfActive = activeSim && state.combo >= 4 && !curWorld.isVoid;
+      cfOutlineMat.opacity += ((cfActive ? 0.52 : 0) - cfOutlineMat.opacity) * Math.min(1, dt * 6);
+      cfOutline.position.x = playerGroup.position.x * 0.25;
+      document.getElementById("cfEl").style.display = (activeSim && state.combo >= 4) ? "inline-block" : "none";
 
       if (activeSim) {
         state.elapsed += dt; state.streakBonusTimer += dt;
-        if (state.streakBonusTimer >= 20) { state.streakBonusTimer = 0; if (save.mode !== "practice") { save.coins += 25; persist(); renderShop(); showNearPop("RACHA LIMPIA +25 XM"); } }
+        if (state.streakBonusTimer >= 20) { state.streakBonusTimer = 0; if (save.mode !== "practice") { save.coins += 25; persist(); renderShop(); showNearPop("RACHA +25 XM"); } }
         state.anomalyTimer -= dt; if (state.anomalyTimer <= 0) { state.anomalyTimer = 8.5; state.anomalyLane = (state.anomalyLane + 1 + Math.floor(Math.random() * 2)) % 3; }
         if (state.machinaTimer > 0) state.machinaTimer = Math.max(0, state.machinaTimer - dt);
 
         const targetSpd = save.mode === "practice" ? 21 : Math.min(42, 20 + Math.max(0, state.elapsed - 6) * 0.65);
         state.speed += (targetSpd - state.speed) * Math.min(1, dt * 2.2);
-        state.score += dt * (state.surgeActive > 0 ? 44 : 20) * state.combo * (cfActive ? 1.5 : 1);
+        state.score += dt * (state.surgeActive > 0 ? 44 : 20) * state.combo * (state.combo >= 4 ? 1.5 : 1);
         state.surge = Math.min(100, state.surge + dt * 9.5); state.empCharge = Math.min(100, state.empCharge + dt * 8.0);
         if (state.surgeActive > 0) state.surgeActive = Math.max(0, state.surgeActive - dt);
         if (state.dashInvuln > 0) state.dashInvuln = Math.max(0, state.dashInvuln - dt);
@@ -1288,7 +1309,7 @@
           if (dz < e.len * 0.5 + 1.85 && dx < 1.45) {
             if (e.type === "orb") {
               const onAnomaly = e.lane === state.anomalyLane;
-              state.score += (onAnomaly ? 150 : 80) * state.combo * (cfActive ? 1.5 : 1);
+              state.score += (onAnomaly ? 150 : 80) * state.combo * (state.combo >= 4 ? 1.5 : 1);
               state.combo = Math.min(8, state.combo + 1); state.comboDecay = 6.5;
               addMedalProgress("combo5", state.combo, "max"); progressMission("xm", 1);
               state.surge = Math.min(100, state.surge + (onAnomaly ? 42 : 24)); state.empCharge = Math.min(100, state.empCharge + (onAnomaly ? 24 : 8));
@@ -1296,7 +1317,7 @@
               burstSparks(e.mesh.position.x, 1.25, e.mesh.position.z, onAnomaly ? 0xfde047 : 0x34d399, 5);
               playTone(onAnomaly ? 1020 : 780, 0.1, "sine", 0.08, 1420); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
             }
-            if (e.type === "magnet") { state.magnetTimer = 9.0; showNearPop("IMÁN XM 9s"); playTone(640, 0.14, "sine", 0.08, 1120); scene.remove(e.mesh); state.entities.splice(i, 1); continue; }
+            if (e.type === "magnet") { state.magnetTimer = 9.0; showNearPop("IMÁN 9s"); playTone(640, 0.14, "sine", 0.08, 1120); scene.remove(e.mesh); state.entities.splice(i, 1); continue; }
             if (state.surgeActive > 0 || state.dashInvuln > 0 || save.mode === "practice") {
               if (e.type === "boss" && state.surgeActive <= 0 && save.mode !== "practice") { finishRun("El Guardia bloqueó tu dash."); break; }
               const mult = state.machinaTimer > 0 ? 2 : 1;
