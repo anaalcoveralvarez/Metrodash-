@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v5.9.1</title>
+  <title>METRO DASH 3D // XM Scanner v5.9.2</title>
   <meta name="application-name" content="METRO DASH 3D" />
   <meta name="apple-mobile-web-app-title" content="METRO DASH 3D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -518,9 +518,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v5.9.1</div>
+        <div class="tag">XM SCANNER v5.9.2</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Niveles largos sin cortes bruscos, imán magnético 3D y sectores IA infinitos.</p>
+        <p id="menuDesc">Interceptor XM rediseñado, salto limpio, trenes-nave detallados e imán magnético.</p>
 
         <div class="run-stats" id="runStats" style="display:none;">
           <div class="stat-box"><div class="stat-val" id="statNear">0</div><div class="stat-lbl">NEAR MISS</div></div>
@@ -556,7 +556,7 @@
 
         <div id="view-play">
           <p style="font-size:11px; margin-bottom:10px;">
-            <b>Desliza</b> o botones · <b>W/↑</b> saltar · <b>S/↓</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive.
+            <b>Desliza</b> o botones · <b>W/↑</b> saltar vallas · <b>S/↓</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive.
           </p>
         </div>
         <div id="view-shop" style="display:none;"><div class="grid-2" id="shopGrid"></div></div>
@@ -627,10 +627,7 @@
       }
     ];
 
-    function getLevelSpan(levelIdx) {
-      // Niveles largos y escalados para que no salten en 10 segundos
-      return 8500 + levelIdx * 5500;
-    }
+    function getLevelSpan(levelIdx) { return 8500 + levelIdx * 5500; }
 
     function getWorldConfig(levelIdx) {
       if (levelIdx < BASE_WORLDS.length) return BASE_WORLDS[levelIdx];
@@ -644,14 +641,8 @@
       const tag = styles[extra % styles.length];
       return {
         name: `NIVEL ${levelIdx + 1} · IA ${tag}`,
-        sky: cSky.getHex(),
-        fog: cFog.getHex(),
-        rail: cRail.getHex(),
-        sun: cRail.getHex(),
-        ground: cGround.getHex(),
-        isVoid: extra % 3 === 0,
-        env: `Sector generativo IA #${extra}.`,
-        goal: "Mantén el combo y limpia oleadas."
+        sky: cSky.getHex(), fog: cFog.getHex(), rail: cRail.getHex(), sun: cRail.getHex(), ground: cGround.getHex(),
+        isVoid: extra % 3 === 0, env: `Sector generativo IA #${extra}.`, goal: "Mantén el combo y limpia oleadas."
       };
     }
 
@@ -762,10 +753,8 @@
     let bannerTimeout = null;
     function showStageBanner(text, ms = 2200) {
       const b = document.getElementById("stageBanner");
-      b.textContent = text;
-      b.classList.add("show");
-      clearTimeout(bannerTimeout);
-      bannerTimeout = setTimeout(() => b.classList.remove("show"), ms);
+      b.textContent = text; b.classList.add("show");
+      clearTimeout(bannerTimeout); bannerTimeout = setTimeout(() => b.classList.remove("show"), ms);
     }
 
     function getTier(id) {
@@ -837,8 +826,7 @@
     function createShadowTexture() {
       const c = document.createElement("canvas"); c.width = 128; c.height = 128; const ctx = c.getContext("2d");
       const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-      g.addColorStop(0, "rgba(0,0,0,0.68)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
+      g.addColorStop(0, "rgba(0,0,0,0.68)"); g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
     }
@@ -847,7 +835,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(BASE_WORLDS[0].sky); scene.fog = new THREE.FogExp2(BASE_WORLDS[0].fog, 0.011);
@@ -857,25 +845,20 @@
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(frame.clientWidth * 0.75, frame.clientHeight * 0.75), isMobile ? 0.24 : 0.44, 0.4, 0.85);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(frame.clientWidth * 0.75, frame.clientHeight * 0.75), isMobile ? 0.26 : 0.48, 0.42, 0.84);
     composer.addPass(bloomPass);
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.3));
-    const dirLight = new THREE.DirectionalLight(0xffedd5, 2.5); dirLight.position.set(14, 28, 12); scene.add(dirLight);
-    const rimLight = new THREE.PointLight(0x22d3ee, 3.6, 30); scene.add(rimLight);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.35));
+    const dirLight = new THREE.DirectionalLight(0xffedd5, 2.6); dirLight.position.set(14, 28, 12); scene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x22d3ee, 3.8, 30); scene.add(rimLight);
 
     const LANE_X = [-2.6, 0, 2.6];
-    const roadTex = createRoadTexture();
-    const shadowTex = createShadowTexture();
+    const roadTex = createRoadTexture(), shadowTex = createShadowTexture();
     const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadTex, roughness: 0.28, metalness: 0.72 });
     const ground = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.6, 220), groundMat);
     ground.position.set(0, -0.3, -90); scene.add(ground);
 
-    const cfPts = [
-      new THREE.Vector3(0, 0.18, -19),
-      new THREE.Vector3(-7.4, 0.18, -1.5),
-      new THREE.Vector3(7.4, 0.18, -1.5)
-    ];
+    const cfPts = [new THREE.Vector3(0, 0.18, -19), new THREE.Vector3(-7.4, 0.18, -1.5), new THREE.Vector3(7.4, 0.18, -1.5)];
     const cfOutlineMat = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
     const cfOutline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(cfPts), cfOutlineMat);
     scene.add(cfOutline);
@@ -940,40 +923,74 @@
     }
     scene.add(voidGroup);
 
+    // ===== TU NAVE INTERCEPTOR XM (MUCHO MÁS DEFINIDA) =====
     const playerGroup = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.82, roughness: 0.24, emissive: 0x0e7490, emissiveIntensity: 0.25 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.55, roughness: 0.22, emissive: 0x22d3ee, emissiveIntensity: 0.6 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.86, roughness: 0.28 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.84, roughness: 0.2, emissive: 0x0e7490, emissiveIntensity: 0.28 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.6, roughness: 0.18, emissive: 0x22d3ee, emissiveIntensity: 0.72 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0a111f, metalness: 0.88, roughness: 0.25 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85, metalness: 0.95, roughness: 0.08 });
     const coreFlameMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.56, 3.9), darkMat); chassis.position.y = 0.52;
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.72, 3.1), bodyMat); hull.position.set(0, 1.02, 0.18);
-    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.72, 1.85, 8), trimMat); canopy.rotation.x = Math.PI / 2; canopy.scale.set(1.02, 1, 0.55); canopy.position.set(0, 1.42, -0.32);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.45, 4), trimMat); nose.rotation.x = -Math.PI / 2; nose.rotation.y = Math.PI / 4; nose.position.set(0, 0.84, -2.35);
-    const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 1.35), trimMat); dorsalFin.position.set(0, 1.48, 1.15);
-    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 1.65), trimMat); wingL.position.set(-1.18, 0.82, 0.35); wingL.rotation.z = 0.24;
-    const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 1.65), trimMat); wingR.position.set(1.18, 0.82, 0.35); wingR.rotation.z = -0.24;
-    const thrusterL = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 10), darkMat); thrusterL.rotation.x = Math.PI / 2; thrusterL.position.set(-0.48, 0.78, 2.05);
-    const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.65, 8), coreFlameMat); flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.48, 0.78, 2.48);
-    const thrusterR = thrusterL.clone(); thrusterR.position.x = 0.48; const flameR = flameL.clone(); flameR.position.x = 0.48;
-    const ribbonMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.28 });
-    const ribbonL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 5.2), ribbonMat); ribbonL.position.set(-0.48, 0.78, 4.9);
-    const ribbonR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 5.2), ribbonMat); ribbonR.position.set(0.48, 0.78, 4.9);
 
-    const shipShadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.7, depthWrite: false }));
+    // Quilla y chasis inferior
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.42, 4.1), darkMat); chassis.position.set(0, 0.46, 0.1);
+    const keel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 3.6), trimMat); keel.position.set(0, 0.28, -0.1);
+
+    // Fuselaje principal en capas
+    const hullRear = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.76, 2.3), bodyMat); hullRear.position.set(0, 0.96, 0.68);
+    const hullMid = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.62, 1.8), bodyMat); hullMid.position.set(0, 0.88, -0.82);
+    const noseSpike = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.85, 4), bodyMat); noseSpike.rotation.x = -Math.PI / 2; noseSpike.rotation.y = Math.PI / 4; noseSpike.position.set(0, 0.78, -2.55);
+    const noseTrim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 1.45), trimMat); noseTrim.position.set(0, 0.95, -2.15);
+
+    // Cabina esculpida con arco
+    const canopy = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 1.05, 6, 12), glassMat); canopy.rotation.x = Math.PI / 2; canopy.scale.set(0.95, 1, 0.68); canopy.position.set(0, 1.32, -0.36);
+    const canopyFrame = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.055, 6, 16, Math.PI), trimMat); canopyFrame.rotation.x = Math.PI / 2; canopyFrame.scale.set(0.9, 1.5, 1); canopyFrame.position.set(0, 1.24, -0.35);
+
+    // Alas en flecha + puntas iluminadas + cañones/sensores
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.11, 1.55), bodyMat); wingL.position.set(-1.32, 0.82, 0.55); wingL.rotation.set(0, 0.36, 0.14);
+    const wingR = wingL.clone(); wingR.position.x = 1.32; wingR.rotation.set(0, -0.36, -0.14);
+    const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.35), trimMat); tipL.position.set(-1.94, 0.92, 0.62); tipL.rotation.y = 0.36;
+    const tipR = tipL.clone(); tipR.position.x = 1.94; tipR.rotation.y = -0.36;
+
+    // Tomas de aire laterales
+    const intakeL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 1.45), darkMat); intakeL.position.set(-0.92, 0.68, -0.45);
+    const intakeR = intakeL.clone(); intakeR.position.x = 0.92;
+
+    // Estabilizadores traseros dobles + aleta central
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.72, 1.05), trimMat); finL.position.set(-0.62, 1.38, 1.42); finL.rotation.set(-0.35, 0, 0.34);
+    const finR = finL.clone(); finR.position.x = 0.62; finR.rotation.set(-0.35, 0, -0.34);
+    const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 1.25), trimMat); dorsalFin.position.set(0, 1.48, 1.22);
+
+    // Anillo reactor trasero + toberas dobles con llama
+    const reactorRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.08, 8, 24), trimMat); reactorRing.position.set(0, 0.92, 1.88);
+    const thrusterL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.65, 12), darkMat); thrusterL.rotation.x = Math.PI / 2; thrusterL.position.set(-0.48, 0.84, 2.02);
+    const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.92, 10), coreFlameMat); flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.48, 0.84, 2.62);
+    const thrusterR = thrusterL.clone(); thrusterR.position.x = 0.48;
+    const flameR = flameL.clone(); flameR.position.x = 0.48;
+
+    // Estelas luminosas
+    const ribbonMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.32 });
+    const ribbonL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 5.4), ribbonMat); ribbonL.position.set(-0.48, 0.84, 5.1);
+    const ribbonR = ribbonL.clone(); ribbonR.position.x = 0.48;
+
+    const shipShadow = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 5.5), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.72, depthWrite: false }));
     shipShadow.rotation.x = -Math.PI / 2; shipShadow.position.y = 0.05;
 
     const groundRingMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0 });
-    const groundRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.85, 32), groundRingMat);
+    const groundRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.92, 32), groundRingMat);
     groundRing.rotation.x = -Math.PI / 2; groundRing.position.y = 0.16;
 
-    playerGroup.add(chassis, hull, canopy, nose, dorsalFin, wingL, wingR, thrusterL, thrusterR, flameL, flameR, ribbonL, ribbonR, shipShadow, groundRing);
+    playerGroup.add(
+      chassis, keel, hullRear, hullMid, noseSpike, noseTrim, canopy, canopyFrame,
+      wingL, wingR, tipL, tipR, intakeL, intakeR, finL, finR, dorsalFin,
+      reactorRing, thrusterL, flameL, thrusterR, flameR, ribbonL, ribbonR, shipShadow, groundRing
+    );
     scene.add(playerGroup);
 
     const barrierTex = createHazardTexture("#fb7185", "#1e1b2e"), archTex = createHazardTexture("#22d3ee", "#0f172a");
     const barrierMat = new THREE.MeshStandardMaterial({ map: barrierTex, emissive: 0xfb7185, emissiveIntensity: 0.45, roughness: 0.35 });
     const archObsMat = new THREE.MeshStandardMaterial({ map: archTex, emissive: 0x22d3ee, emissiveIntensity: 0.5, roughness: 0.35 });
 
-    const PARTICLE_COUNT = 32, pGeo = new THREE.BoxGeometry(0.2, 0.2, 0.75), particles = [];
+    const PARTICLE_COUNT = 36, pGeo = new THREE.BoxGeometry(0.2, 0.2, 0.75), particles = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) { const mat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0 }); const mesh = new THREE.Mesh(pGeo, mat); mesh.visible = false; scene.add(mesh); particles.push({ mesh, mat, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.35 }); }
     let pCursor = 0;
     function spawnParticle(x, y, z, vx, vy, vz, colorHex, life = 0.32, scale = 1) {
@@ -1002,30 +1019,24 @@
       activeTrimHex = sk.id === "xm" ? fac.hex : sk.trim;
       bodyMat.color.setHex(sk.body); bodyMat.emissive.setHex(sk.emissive);
       trimMat.color.setHex(activeTrimHex); trimMat.emissive.setHex(activeTrimHex);
+      glassMat.color.setHex(activeTrimHex); glassMat.emissive.setHex(sk.body);
       ribbonMat.color.setHex(activeTrimHex);
-      ribMat.color.setHex(fac.hex);
-      curbMat.color.setHex(fac.hex);
-      rimLight.color.setHex(activeTrimHex);
-      cfOutlineMat.color.setHex(fac.hex);
+      ribMat.color.setHex(fac.hex); curbMat.color.setHex(fac.hex);
+      rimLight.color.setHex(activeTrimHex); cfOutlineMat.color.setHex(fac.hex);
     }
     function applyWorld3D(idx) {
       const w = getWorldConfig(idx);
       scene.background.setHex(w.sky); scene.fog.color.setHex(w.fog);
-      railMat.color.setHex(w.rail);
-      dirLight.color.setHex(w.sun);
-      groundMat.color.setHex(w.ground);
+      railMat.color.setHex(w.rail); dirLight.color.setHex(w.sun); groundMat.color.setHex(w.ground);
       const pattern = idx % 4;
-      cityGroup.visible = pattern === 0;
-      shaperGroup.visible = pattern === 1;
-      machinaGroup.visible = pattern === 2;
-      voidGroup.visible = pattern === 3;
+      cityGroup.visible = pattern === 0; shaperGroup.visible = pattern === 1;
+      machinaGroup.visible = pattern === 2; voidGroup.visible = pattern === 3;
       cfOutline.visible = !w.isVoid;
       document.getElementById("worldSelect").value = String(Math.min(3, idx));
     }
     function resize() {
       const w = frame.clientWidth, h = frame.clientHeight;
-      renderer.setSize(w, h, false);
-      composer.setSize(w, h);
+      renderer.setSize(w, h, false); composer.setSize(w, h);
       bloomPass.setSize(Math.max(1, Math.floor(w * 0.75)), Math.max(1, Math.floor(h * 0.75)));
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
@@ -1049,40 +1060,26 @@
     let briefCountdownTimer = null;
 
     function openLevelBrief(worldIdx) {
-      if (save.mode === "sprint") {
-        state.levelBrief = false;
-        state.dashInvuln = Math.max(state.dashInvuln, 2.0);
-        return;
-      }
+      if (save.mode === "sprint") { state.levelBrief = false; state.dashInvuln = Math.max(state.dashInvuln, 2.0); return; }
       const w = getWorldConfig(worldIdx);
-      state.levelBrief = true;
-      clearInterval(briefCountdownTimer);
-
+      state.levelBrief = true; clearInterval(briefCountdownTimer);
       document.getElementById("briefTag").textContent = `SECTOR ${worldIdx + 1}`;
       document.getElementById("briefTitle").textContent = w.name;
       document.getElementById("briefEnv").textContent = w.env;
       document.getElementById("briefGoal").textContent = w.goal;
-
-      const goBtn = document.getElementById("briefGoBtn");
-      let secs = 5;
-      goBtn.textContent = `ENTRAR (${secs}s)`;
+      const goBtn = document.getElementById("briefGoBtn"); let secs = 5; goBtn.textContent = `ENTRAR (${secs}s)`;
       document.getElementById("briefOverlay").classList.add("open");
-
       briefCountdownTimer = setInterval(() => {
         if (!state.levelBrief) { clearInterval(briefCountdownTimer); return; }
-        secs -= 1;
-        if (secs <= 0) closeLevelBrief();
-        else goBtn.textContent = `ENTRAR (${secs}s)`;
+        secs -= 1; if (secs <= 0) closeLevelBrief(); else goBtn.textContent = `ENTRAR (${secs}s)`;
       }, 1000);
     }
 
     function closeLevelBrief() {
       clearInterval(briefCountdownTimer);
       if (!state.levelBrief) return;
-      state.levelBrief = false;
-      state.dashInvuln = Math.max(state.dashInvuln, 2.4);
-      document.getElementById("briefOverlay").classList.remove("open");
-      triggerGlyph();
+      state.levelBrief = false; state.dashInvuln = Math.max(state.dashInvuln, 2.4);
+      document.getElementById("briefOverlay").classList.remove("open"); triggerGlyph();
     }
 
     function updateMissionUI() {
@@ -1094,10 +1091,7 @@
       const m = MISSIONS[state.missionIdx % MISSIONS.length];
       if (m.id !== type) return;
       state.missionProg += amt;
-      if (state.missionProg >= m.target) {
-        save.coins += m.reward; persist(); renderShop(); showNearPop(`+${m.reward} XM`);
-        state.missionIdx++; state.missionProg = 0;
-      }
+      if (state.missionProg >= m.target) { save.coins += m.reward; persist(); renderShop(); showNearPop(`+${m.reward} XM`); state.missionIdx++; state.missionProg = 0; }
       updateMissionUI();
     }
 
@@ -1111,49 +1105,27 @@
     }
 
     function buildMagnetMesh() {
-      // Imán 3D detallado: arco metálico, brazos bicolores (rojo/cian), polos brillantes y ondas magnéticas
       const g = new THREE.Group();
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.3;
-
-      const body = new THREE.Group();
-      body.rotation.z = 0.24; // ligera inclinación dinámica
-
+      const body = new THREE.Group(); body.rotation.z = 0.24;
       const redMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.65, metalness: 0.65, roughness: 0.2 });
       const cyanMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.65, metalness: 0.65, roughness: 0.2 });
       const poleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xbae6fd, emissiveIntensity: 0.5, metalness: 0.92, roughness: 0.12 });
       const collarMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-
-      // Arco superior dividido en 2 mitades (rojo y cian)
-      const arcL = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 20, Math.PI * 0.5), redMat);
-      arcL.rotation.z = Math.PI * 0.5; arcL.position.y = 0.22;
-      const arcR = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 20, Math.PI * 0.5), cyanMat);
-      arcR.position.y = 0.22;
-
-      // Brazos verticales
+      const arcL = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 20, Math.PI * 0.5), redMat); arcL.rotation.z = Math.PI * 0.5; arcL.position.y = 0.22;
+      const arcR = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.2, 12, 20, Math.PI * 0.5), cyanMat); arcR.position.y = 0.22;
       const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.66, 12), redMat); armL.position.set(-0.56, -0.1, 0);
       const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.66, 12), cyanMat); armR.position.set(0.56, -0.1, 0);
-
-      // Anillos dorados separadores
       const ringL = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 12), collarMat); ringL.position.set(-0.56, -0.44, 0);
       const ringR = ringL.clone(); ringR.position.x = 0.56;
-
-      // Puntas polares plateadas
       const poleL = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.26, 12), poleMat); poleL.position.set(-0.56, -0.61, 0);
       const poleR = poleL.clone(); poleR.position.x = 0.56;
-
-      // Ondas de campo magnético pulsantes en los polos
       const waveMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.75 });
-      const wave1 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.66, 24), waveMat);
-      wave1.rotation.x = Math.PI / 2; wave1.position.y = -0.78;
-      const wave2 = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.9, 24), waveMat);
-      wave2.rotation.x = Math.PI / 2; wave2.position.y = -0.92;
-
+      const wave1 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.66, 24), waveMat); wave1.rotation.x = Math.PI / 2; wave1.position.y = -0.78;
+      const wave2 = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.9, 24), waveMat); wave2.rotation.x = Math.PI / 2; wave2.position.y = -0.92;
       body.add(arcL, arcR, armL, armR, ringL, ringR, poleL, poleR, wave1, wave2);
-      g.add(shadow, body);
-      g.userData.magnetWave1 = wave1;
-      g.userData.magnetWave2 = wave2;
-      return g;
+      g.add(shadow, body); g.userData.magnetWave1 = wave1; g.userData.magnetWave2 = wave2; return g;
     }
 
     function buildBarrierMesh(isArch) {
@@ -1168,26 +1140,42 @@
       g.add(shadow, beam, trim, postL, postR); return g;
     }
 
+    // ===== TRENES-NAVE MUCHO MÁS IMPONENTES =====
     function buildTrainMesh(colorHex, isBoss) {
       const g = new THREE.Group();
-      const len = isBoss ? 8.6 : 9.2, w = isBoss ? 2.28 : 2.0, h = isBoss ? 2.38 : 1.96;
-      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.45, len * 1.18), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.65, depthWrite: false }));
+      const len = isBoss ? 9.2 : 9.8, w = isBoss ? 2.38 : 2.12, h = isBoss ? 2.45 : 2.02;
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.65, len * 1.24), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.68, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.05;
-      const hullMat = new THREE.MeshStandardMaterial({ color: 0x0b1322, metalness: 0.86, roughness: 0.22 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: isBoss ? 0.95 : 0.55, metalness: 0.6, roughness: 0.25 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, len - 1.5), hullMat); body.position.y = h * 0.5 + 0.24;
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(w * 0.65, 2.35, 4), accentMat); nose.rotation.x = Math.PI / 2; nose.rotation.y = Math.PI / 4; nose.position.set(0, h * 0.45 + 0.24, len * 0.5 - 0.55);
-      const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, len - 2.4), accentMat); skirtL.position.set(-w * 0.54, 0.4, 0);
+
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0x0a111f, metalness: 0.88, roughness: 0.2 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: isBoss ? 1.0 : 0.62, metalness: 0.65, roughness: 0.22 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, len - 2.2), hullMat); body.position.y = h * 0.5 + 0.28;
+      const noseMain = new THREE.Mesh(new THREE.ConeGeometry(w * 0.72, 2.55, 4), accentMat); noseMain.rotation.x = Math.PI / 2; noseMain.rotation.y = Math.PI / 4; noseMain.position.set(0, h * 0.44 + 0.28, len * 0.5 - 0.85);
+      const noseFin = new THREE.Mesh(new THREE.BoxGeometry(0.16, h * 0.55, 1.8), glowMat); noseFin.position.set(0, h * 0.85 + 0.28, len * 0.5 - 1.1);
+
+      // Góndolas laterales de propulsión
+      const podL = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, len * 0.78, 10), hullMat); podL.rotation.x = Math.PI / 2; podL.position.set(-w * 0.58, 0.88, -0.2);
+      const podR = podL.clone(); podR.position.x = w * 0.58;
+      const podGlowL = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.35, 10), accentMat); podGlowL.rotation.x = Math.PI / 2; podGlowL.position.set(-w * 0.58, 0.88, len * 0.39 - 0.2);
+      const podGlowR = podGlowL.clone(); podGlowR.position.x = w * 0.58;
+
+      // Ventanales y barras superiores
+      const skirtL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, len - 2.8), accentMat); skirtL.position.set(-w * 0.54, 0.42, -0.2);
       const skirtR = skirtL.clone(); skirtR.position.x = w * 0.54;
-      const roofBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, 0.16, len - 2.8), accentMat); roofBar.position.set(0, h + 0.32, -0.2);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(w * 0.74, 0.34, 0.24), new THREE.MeshBasicMaterial({ color: 0xe0f2fe })); visor.position.set(0, h * 0.74 + 0.24, len * 0.5 - 1.2);
-      const lampL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); lampL.position.set(-0.58, 0.78, len * 0.5 + 0.14);
-      const lampR = lampL.clone(); lampR.position.x = 0.58;
-      g.add(shadow, body, nose, skirtL, skirtR, roofBar, visor, lampL, lampR);
+      const roofBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.18, len - 3.2), accentMat); roofBar.position.set(0, h + 0.36, -0.35);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, 0.34, 0.28), glowMat); visor.position.set(0, h * 0.74 + 0.28, len * 0.5 - 1.45);
+      const lampL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); lampL.position.set(-0.62, 0.78, len * 0.5 + 0.18);
+      const lampR = lampL.clone(); lampR.position.x = 0.62;
+
+      g.add(shadow, body, noseMain, noseFin, podL, podR, podGlowL, podGlowR, skirtL, skirtR, roofBar, visor, lampL, lampR);
+
       if (isBoss) {
-        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true })); core.position.set(0, h + 1.15, 0.4);
-        const gyro = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.08, 8, 24), accentMat); gyro.position.set(0, h + 1.15, 0.4);
-        g.add(core, gyro); g.userData.core = core; g.userData.gyro = gyro;
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.74, 0), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true })); core.position.set(0, h + 1.22, 0.4);
+        const gyro = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.085, 8, 24), accentMat); gyro.position.set(0, h + 1.22, 0.4);
+        const gyro2 = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.05, 8, 24), glowMat); gyro2.position.set(0, h + 1.22, 0.4); gyro2.rotation.y = Math.PI / 2;
+        g.add(core, gyro, gyro2); g.userData.core = core; g.userData.gyro = gyro; g.userData.gyro2 = gyro2;
       }
       return g;
     }
@@ -1209,7 +1197,7 @@
       } else if (r < 0.58) { type = Math.random() < 0.55 ? "barrier" : "arch"; mesh = buildBarrierMesh(type === "arch"); mesh.position.set(LANE_X[lane], 0, -115); }
       else if (r < 0.9) { type = "orb"; mesh = buildOrbMesh(); mesh.position.set(LANE_X[lane], 1.25, -115); }
       else { type = "magnet"; mesh = buildMagnetMesh(); mesh.position.set(LANE_X[lane], 1.45, -115); }
-      scene.add(mesh); state.entities.push({ type, lane, mesh, nearDone: false, len: type === "boss" ? 8.6 : type === "train" ? 9.2 : 1.1 });
+      scene.add(mesh); state.entities.push({ type, lane, mesh, nearDone: false, len: type === "boss" ? 9.2 : type === "train" ? 9.8 : 1.1 });
     }
 
     function clearEntities() { state.entities.forEach(e => scene.remove(e.mesh)); state.entities = []; }
@@ -1218,13 +1206,24 @@
       const n = Math.max(0, Math.min(2, state.lane + dir));
       if (n !== state.lane) { state.lane = n; state.dashInvuln = 0.2; burstSparks(playerGroup.position.x, state.y + 0.9, 1.8, activeTrimHex, 5); playTone(340, 0.06, "triangle", 0.07, 620); }
     }
-    function jump() { if (state.running && !state.paused && !state.levelBrief && state.y <= 0.05) { state.vy = 14.5; playTone(260, 0.13, "sine", 0.08, 720); } }
-    function slide() { if (state.running && !state.paused && !state.levelBrief) { if (state.y > 0.2) state.vy = -20; state.slideTimer = 0.58; playTone(190, 0.11, "sawtooth", 0.05, 90); } }
+    function jump() {
+      if (state.running && !state.paused && !state.levelBrief && state.y <= 0.08) {
+        state.vy = 16.2;
+        burstSparks(playerGroup.position.x, 0.35, 1.6, activeTrimHex, 7);
+        playTone(260, 0.13, "sine", 0.08, 760);
+      }
+    }
+    function slide() {
+      if (state.running && !state.paused && !state.levelBrief) {
+        if (state.y > 0.2) state.vy = -22;
+        state.slideTimer = 0.62;
+        playTone(190, 0.11, "sawtooth", 0.05, 90);
+      }
+    }
     function togglePause() {
       if (!state.running || state.levelBrief) return; state.paused = !state.paused;
       const btn = document.getElementById("pauseHudBtn"); btn.textContent = state.paused ? "SIGUE" : "PAUSA"; btn.classList.toggle("active-pause", state.paused);
-      if (state.paused) showStageBanner("ESCÁNER EN PAUSA", 60000);
-      else showStageBanner("REANUDANDO ENLACE", 900);
+      if (state.paused) showStageBanner("ESCÁNER EN PAUSA", 60000); else showStageBanner("REANUDANDO ENLACE", 900);
     }
     function triggerEmp() {
       if (!state.running || state.paused || state.levelBrief || state.empCharge < 100) return;
@@ -1286,16 +1285,12 @@
       state.running = true; state.paused = false; state.levelBrief = false; state.elapsed = 0; state.score = 0; state.timeLeft = 60; state.combo = 1; state.comboDecay = 0;
       state.streakBonusTimer = 0; state.anomalyLane = 1; state.anomalyTimer = 8; state.machinaTimer = 0;
       state.smashed = 0; state.nearCount = 0; state.magnetTimer = 0; state.missionProg = 0;
-      state.world = startWorldIdx;
-      state.levelStartScore = 0;
-      state.nextWorldScore = getLevelSpan(startWorldIdx);
-      state.nextBossScore = 3000;
+      state.world = startWorldIdx; state.levelStartScore = 0; state.nextWorldScore = getLevelSpan(startWorldIdx); state.nextBossScore = 3000;
       state.speed = 21; state.surge = 0; state.surgeActive = 0; state.empCharge = 100; state.empWave = 0; state.dashInvuln = 3.5; state.shake = 0; state.spawnTimer = 0.85;
       state.lane = 1; state.y = 0; state.vy = 0; state.slideTimer = 0;
       const pBtn = document.getElementById("pauseHudBtn"); pBtn.textContent = "PAUSA"; pBtn.classList.remove("active-pause");
       playerGroup.position.set(0, 0, 0); playerGroup.rotation.y = 0; syncModes(); updateMissionUI(); triggerGlyph(); triggerWarpFlash();
-      document.getElementById("menuOverlay").classList.remove("open");
-      openLevelBrief(startWorldIdx);
+      document.getElementById("menuOverlay").classList.remove("open"); openLevelBrief(startWorldIdx);
     }
     document.getElementById("playBtn").addEventListener("click", () => startGame(state.selectedStartWorld));
     document.getElementById("tunnelBtn").addEventListener("click", () => startGame(3));
@@ -1329,13 +1324,8 @@
     }
     function syncMusicBtn() { const labels = { xm: "XM", synth: "SYNTH", pulse: "PULSE", off: "MUTE" }; document.getElementById("musicBtn").textContent = labels[save.music] || "XM"; }
 
-    document.getElementById("worldSelect").addEventListener("change", e => {
-      state.selectedStartWorld = Number(e.target.value);
-      applyWorld3D(state.selectedStartWorld);
-    });
-    document.getElementById("factionSelect").addEventListener("change", e => {
-      save.faction = e.target.value; persist(); applyFactionUI(); applySkin3D();
-    });
+    document.getElementById("worldSelect").addEventListener("change", e => { state.selectedStartWorld = Number(e.target.value); applyWorld3D(state.selectedStartWorld); });
+    document.getElementById("factionSelect").addEventListener("change", e => { save.faction = e.target.value; persist(); applyFactionUI(); applySkin3D(); });
     document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); });
     document.getElementById("modeSprint").addEventListener("click", () => { save.mode = "sprint"; persist(); syncModes(); });
     document.getElementById("modePractice").addEventListener("click", () => { save.mode = "practice"; persist(); syncModes(); });
@@ -1345,8 +1335,7 @@
     }));
     document.getElementById("pauseHudBtn").addEventListener("click", togglePause);
     document.getElementById("menuHudBtn").addEventListener("click", () => {
-      clearInterval(briefCountdownTimer);
-      state.running = false; state.paused = false; state.levelBrief = false;
+      clearInterval(briefCountdownTimer); state.running = false; state.paused = false; state.levelBrief = false;
       document.getElementById("briefOverlay").classList.remove("open");
       const pBtn = document.getElementById("pauseHudBtn"); pBtn.textContent = "PAUSA"; pBtn.classList.remove("active-pause");
       document.getElementById("menuOverlay").classList.add("open");
@@ -1372,13 +1361,14 @@
           arches.forEach(a => { a.position.z += spd * dt; if (a.position.z > 16) a.position.z -= 6 * 32; });
           towers.forEach(t => { t.position.z += spd * 0.72 * dt; if (t.position.z > 18) t.position.z -= 20 * 10.5; });
         }
-        if (shaperGroup.visible) monoliths.forEach((m) => { m.position.z += spd * 0.78 * dt; m.rotation.y += dt * 0.5; if (m.position.z > 18) m.position.z -= 12 * 16; });
+        if (shaperGroup.visible) monoliths.forEach(m => { m.position.z += spd * 0.78 * dt; m.rotation.y += dt * 0.5; if (m.position.z > 18) m.position.z -= 12 * 16; });
         if (machinaGroup.visible) machinaSpikes.forEach(m => { m.position.z += spd * 0.9 * dt; if (m.position.z > 18) m.position.z -= 10 * 20; });
         if (voidGroup.visible) voidRings.forEach(tr => { tr.position.z += spd * 1.1 * dt; tr.rotation.z += dt * 1.4; if (tr.position.z > 16) tr.position.z -= 12 * 16; });
       }
 
-      const flamePulse = 0.85 + Math.sin(now * 0.035) * 0.22;
+      const flamePulse = 0.85 + Math.sin(now * 0.035) * 0.25;
       flameL.scale.set(1, flamePulse, 1); flameR.scale.set(1, flamePulse, 1);
+      reactorRing.rotation.z += dt * 3.2;
 
       anomalyRing.position.x = LANE_X[state.anomalyLane]; anomalyRing.rotation.z += dt * 1.8;
       anomalyRing.material.opacity = activeSim ? (0.45 + 0.2 * Math.sin(now * 0.007)) : 0.14;
@@ -1406,30 +1396,23 @@
         if (save.mode === "sprint") { state.timeLeft = Math.max(0, state.timeLeft - dt); document.getElementById("timerEl").textContent = `${state.timeLeft.toFixed(1)}s`; if (state.timeLeft <= 0) finishRun("¡Tiempo agotado en el Sprint!", true); }
 
         if (state.score >= state.nextWorldScore) {
-          // Cambio de nivel fluido sin detener la partida
-          state.levelStartScore = state.nextWorldScore;
-          state.world += 1;
-          state.nextWorldScore = state.levelStartScore + getLevelSpan(state.world);
+          state.levelStartScore = state.nextWorldScore; state.world += 1; state.nextWorldScore = state.levelStartScore + getLevelSpan(state.world);
           state.dashInvuln = Math.max(state.dashInvuln, 1.8);
-          const w = getWorldConfig(state.world);
-          applyWorld3D(state.world); triggerGlyph(); triggerWarpFlash();
-          playTone(523.25, 0.14, "triangle", 0.08, 1046.5);
-          addMedalProgress("stage3", state.world + 1, "max");
-          showStageBanner(w.name, 2600);
+          const w = getWorldConfig(state.world); applyWorld3D(state.world); triggerGlyph(); triggerWarpFlash();
+          playTone(523.25, 0.14, "triangle", 0.08, 1046.5); addMedalProgress("stage3", state.world + 1, "max"); showStageBanner(w.name, 2600);
         }
         addMedalProgress("first_run", Math.floor(state.score), "max");
 
         const tx = LANE_X[state.lane];
         playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 42);
-        const bank = (playerGroup.position.x - tx) * -0.13;
-        playerGroup.rotation.z = bank; wingL.rotation.z = 0.24 + bank * 0.6; wingR.rotation.z = -0.24 + bank * 0.6;
+        const bank = (playerGroup.position.x - tx) * -0.14;
+        playerGroup.rotation.z = bank;
         playerGroup.rotation.y += (0 - playerGroup.rotation.y) * Math.min(1, dt * 14);
-        if (state.y > 0 || state.vy !== 0) { state.y += state.vy * dt; state.vy -= 42 * dt; if (state.y <= 0) { state.y = 0; state.vy = 0; } }
+        if (state.y > 0 || state.vy !== 0) { state.y += state.vy * dt; state.vy -= 36 * dt; if (state.y <= 0) { state.y = 0; state.vy = 0; } }
         if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
         const sliding = state.slideTimer > 0 && state.y < 0.2;
         playerGroup.position.y = state.y; playerGroup.scale.y += ((sliding ? 0.56 : 1) - playerGroup.scale.y) * Math.min(1, dt * 22);
-        shipShadow.position.y = 0.05 - state.y;
-        shipShadow.scale.setScalar(Math.max(0.55, 1 - state.y * 0.12));
+        shipShadow.position.y = 0.05 - state.y; shipShadow.scale.setScalar(Math.max(0.55, 1 - state.y * 0.12));
 
         groundRingMat.color.setHex(state.surgeActive > 0 ? 0xfde047 : activeTrimHex);
         groundRingMat.opacity = state.surgeActive > 0 ? 0.72 : state.dashInvuln > 0 ? 0.42 : 0;
@@ -1442,18 +1425,17 @@
         for (let i = state.entities.length - 1; i >= 0; i--) {
           const e = state.entities[i];
           e.mesh.position.z += (e.type === "train" ? spd * 1.15 : e.type === "boss" ? spd * 0.78 : spd) * dt;
-          if (e.mesh.userData && e.mesh.userData.core) { e.mesh.userData.core.rotation.y += dt * 4; e.mesh.userData.gyro.rotation.x += dt * 2.5; }
+          if (e.mesh.userData && e.mesh.userData.core) {
+            e.mesh.userData.core.rotation.y += dt * 4; e.mesh.userData.gyro.rotation.x += dt * 2.5;
+            if (e.mesh.userData.gyro2) e.mesh.userData.gyro2.rotation.z += dt * 2.2;
+          }
           if (e.type === "orb") { e.mesh.rotation.y += dt * 3.8; if (state.magnetTimer > 0 && e.mesh.position.z > -34) e.mesh.position.x += (playerGroup.position.x - e.mesh.position.x) * Math.min(1, dt * 8.5); }
           if (e.type === "magnet") {
-            e.mesh.rotation.y += dt * 2.8;
-            e.mesh.position.y = 1.45 + Math.sin(now * 0.006 + i) * 0.16;
+            e.mesh.rotation.y += dt * 2.8; e.mesh.position.y = 1.45 + Math.sin(now * 0.006 + i) * 0.16;
             if (e.mesh.userData.magnetWave1) {
-              const p1 = (now * 0.0022) % 1;
-              const p2 = (now * 0.0022 + 0.5) % 1;
-              e.mesh.userData.magnetWave1.scale.setScalar(0.7 + p1 * 0.7);
-              e.mesh.userData.magnetWave1.material.opacity = (1 - p1) * 0.85;
-              e.mesh.userData.magnetWave2.scale.setScalar(0.7 + p2 * 0.7);
-              e.mesh.userData.magnetWave2.material.opacity = (1 - p2) * 0.85;
+              const p1 = (now * 0.0022) % 1, p2 = (now * 0.0022 + 0.5) % 1;
+              e.mesh.userData.magnetWave1.scale.setScalar(0.7 + p1 * 0.7); e.mesh.userData.magnetWave1.material.opacity = (1 - p1) * 0.85;
+              e.mesh.userData.magnetWave2.scale.setScalar(0.7 + p2 * 0.7); e.mesh.userData.magnetWave2.material.opacity = (1 - p2) * 0.85;
             }
             if (state.magnetTimer > 0 && e.mesh.position.z > -34) e.mesh.position.x += (playerGroup.position.x - e.mesh.position.x) * Math.min(1, dt * 8.5);
           }
@@ -1479,7 +1461,7 @@
               state.smashed++; addMedalProgress("smash3", 1); progressMission("smash", 1);
               burstSparks(e.mesh.position.x, 1.4, e.mesh.position.z, 0xfde047, 7); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
             }
-            const okJump = e.type === "barrier" && state.y > 1.25, okSlide = e.type === "arch" && sliding;
+            const okJump = e.type === "barrier" && state.y > 0.95, okSlide = e.type === "arch" && sliding;
             if (!okJump && !okSlide) { finishRun(e.type === "boss" ? "Te embistió el Guardia." : "Chocaste en el riel."); break; }
           } else if (e.type !== "orb" && e.type !== "magnet" && !e.nearDone && e.mesh.position.z > 2.2 && dx < 4.2) {
             e.nearDone = true; state.nearCount++; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 6.5;
