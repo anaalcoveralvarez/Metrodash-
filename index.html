@@ -110,15 +110,15 @@
       backdrop-filter: blur(8px);
       border: 1px solid rgba(103, 232, 249, 0.22);
       color: var(--paper);
-      padding: 6px 12px;
+      padding: 8px 13px;
       border-radius: 12px;
       width: min(100%, 420px);
       font-weight: 800;
       letter-spacing: 0.04em;
     }
-    .mission-title { font-size: 10px; color: var(--gold); }
-    .mission-desc { grid-column: 1; font-size: 9px; line-height: 1.25; color: rgba(236, 254, 255, 0.84); }
-    .mission-clock { grid-column: 2; grid-row: 1 / span 2; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--xm); }
+    .mission-title { font-size: 11px; color: var(--gold); }
+    .mission-desc { grid-column: 1; font-size: 10.5px; line-height: 1.3; color: rgba(236, 254, 255, 0.9); }
+    .mission-clock { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--xm); }
 
     .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
     .hud-btns { display: flex; gap: 5px; }
@@ -164,7 +164,7 @@
       z-index: 8;
     }
     .stage-banner {
-      top: 146px;
+      top: 166px;
       background: rgba(7, 17, 26, 0.85);
       border: 1px solid var(--line);
       color: var(--xm);
@@ -172,13 +172,13 @@
       padding: 8px 14px;
       text-align: center;
       white-space: normal;
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: 0.11em;
     }
     .stage-banner strong, .stage-banner span { display: block; }
-    .stage-banner span { margin-top: 3px; font-size: 9px; line-height: 1.35; letter-spacing: 0.02em; color: var(--paper); }
+    .stage-banner span { margin-top: 4px; font-size: 10.5px; line-height: 1.4; letter-spacing: 0.02em; color: var(--paper); }
     .near-pop {
-      top: 208px;
+      top: 234px;
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.95));
       color: var(--ink);
       padding: 6px 14px;
@@ -519,23 +519,25 @@
     const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
     const STAGES = [
-      { name: "SECTOR 01 · PORTAL ÁMBAR", brief: "Un portal inestable vuelve a emitir XM. Reúne energía antes de que se cierre.", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44, mission: { type: "xm", label: "RECOGE 6 XM", target: 6, reward: 60, seconds: 45 } },
-      { name: "SECTOR 02 · CAMPO ESMERALDA", brief: "Los enlaces verdes dibujan un campo sobre la ciudad. Cruza junto a los convoyes.", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7, mission: { type: "near", label: "HAZ 2 NEAR MISS", target: 2, reward: 75, seconds: 50 } },
-      { name: "SECTOR 03 · FORJA DE COBRE", brief: "Drones de seguridad protegen la forja. Abre paso con el pulso EMP.", sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c, mission: { type: "smash", label: "ROMPE 2 OBSTÁCULOS", target: 2, reward: 80, seconds: 50 } },
-      { name: "SECTOR 04 · AURORA VIOLETA", brief: "La aurora distorsiona el escáner. Sigue los fragmentos XM entre las torres.", sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 90, seconds: 55 } },
-      { name: "SECTOR 05 · ANOMALÍA ROJA", brief: "Una anomalía ha desviado los trenes. Esquiva el tráfico sin perder el combo.", sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18, mission: { type: "near", label: "HAZ 3 NEAR MISS", target: 3, reward: 100, seconds: 55 } },
-      { name: "SECTOR 06 · OCÉANO DE NEÓN", brief: "El corredor se abre sobre un mar de datos. Mantén la ruta y reúne XM.", sky: 0x082638, fog: 0x104257, rail: 0x38bdf8, sun: 0x67e8f9, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 110, seconds: 55 } },
-      { name: "SECTOR 07 · CINTURÓN DE HIELO", brief: "El hielo cubre las balizas. Usa el impulso para romper los bloqueos.", sky: 0x152338, fog: 0x243c59, rail: 0xa5f3fc, sun: 0xc4b5fd, mission: { type: "smash", label: "ROMPE 3 OBSTÁCULOS", target: 3, reward: 120, seconds: 55 } },
-      { name: "SECTOR 08 · CIUDAD FANTASMA", brief: "Los portales apagados aún responden al escáner. Recupera su energía.", sky: 0x161b2e, fog: 0x282e49, rail: 0x818cf8, sun: 0xc084fc, mission: { type: "xm", label: "RECOGE 10 XM", target: 10, reward: 130, seconds: 60 } },
-      { name: "SECTOR 09 · NÚCLEO ESTELAR", brief: "El núcleo está custodiado por guardianes. Busca huecos para pasar ileso.", sky: 0x30150c, fog: 0x51260f, rail: 0xfbbf24, sun: 0xfef08a, mission: { type: "near", label: "HAZ 3 NEAR MISS", target: 3, reward: 140, seconds: 60 } },
-      { name: "SECTOR 10 · BORDE DEL UNIVERSO", brief: "Último enlace: estabiliza el campo y lleva la señal al límite.", sky: 0x090f28, fog: 0x171d48, rail: 0xe879f9, sun: 0x93c5fd, mission: { type: "xm", label: "RECOGE 10 XM", target: 10, reward: 160, seconds: 60 } }
+      { name: "SECTOR 01 · PORTAL ÁMBAR", brief: "Un portal inestable vuelve a emitir XM. Reúne energía antes de que se cierre.", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44, mission: { type: "xm", label: "RECOGE 5 XM", target: 5, reward: 60, seconds: 75 } },
+      { name: "SECTOR 02 · CAMPO ESMERALDA", brief: "Los enlaces verdes dibujan un campo sobre la ciudad. Cruza junto a los convoyes.", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7, mission: { type: "near", label: "HAZ 1 NEAR MISS", target: 1, reward: 75, seconds: 80 } },
+      { name: "SECTOR 03 · FORJA DE COBRE", brief: "Drones de seguridad protegen la forja. Abre paso con el pulso EMP.", sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c, mission: { type: "smash", label: "ROMPE 1 OBSTÁCULO", target: 1, reward: 80, seconds: 80 } },
+      { name: "SECTOR 04 · AURORA VIOLETA", brief: "La aurora distorsiona el escáner. Sigue los fragmentos XM entre las torres.", sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047, mission: { type: "xm", label: "RECOGE 6 XM", target: 6, reward: 90, seconds: 85 } },
+      { name: "SECTOR 05 · ANOMALÍA ROJA", brief: "Una anomalía ha desviado los trenes. Esquiva el tráfico sin perder el combo.", sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18, mission: { type: "near", label: "HAZ 2 NEAR MISS", target: 2, reward: 100, seconds: 85 } },
+      { name: "SECTOR 06 · OCÉANO DE NEÓN", brief: "El corredor se abre sobre un mar de datos. Mantén la ruta y reúne XM.", sky: 0x082638, fog: 0x104257, rail: 0x38bdf8, sun: 0x67e8f9, mission: { type: "xm", label: "RECOGE 6 XM", target: 6, reward: 110, seconds: 90 } },
+      { name: "SECTOR 07 · CINTURÓN DE HIELO", brief: "El hielo cubre las balizas. Usa el impulso para romper los bloqueos.", sky: 0x152338, fog: 0x243c59, rail: 0xa5f3fc, sun: 0xc4b5fd, mission: { type: "smash", label: "ROMPE 2 OBSTÁCULOS", target: 2, reward: 120, seconds: 90 } },
+      { name: "SECTOR 08 · CIUDAD FANTASMA", brief: "Los portales apagados aún responden al escáner. Recupera su energía.", sky: 0x161b2e, fog: 0x282e49, rail: 0x818cf8, sun: 0xc084fc, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 130, seconds: 95 } },
+      { name: "SECTOR 09 · NÚCLEO ESTELAR", brief: "El núcleo está custodiado por guardianes. Busca huecos para pasar ileso.", sky: 0x30150c, fog: 0x51260f, rail: 0xfbbf24, sun: 0xfef08a, mission: { type: "near", label: "HAZ 2 NEAR MISS", target: 2, reward: 140, seconds: 95 } },
+      { name: "SECTOR 10 · BORDE DEL UNIVERSO", brief: "Último enlace: estabiliza el campo y lleva la señal al límite.", sky: 0x090f28, fog: 0x171d48, rail: 0xe879f9, sun: 0x93c5fd, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 160, seconds: 100 } }
     ];
 
     let ac = null, musicTimer = null, stepIdx = 0;
-    const ARP_XM = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
-    const BASS_XM = [110, 110, 130.81, 130.81, 146.83, 146.83, 164.81, 146.83];
-    const ARP_SYNTH = [293.66, 440, 523.25, 440, 349.23, 440, 587.33, 523.25];
-    const BASS_SYNTH = [73.42, 73.42, 87.31, 87.31, 98, 98, 110, 98];
+    const CHORDS_XM = [[146.83, 174.61, 220], [116.54, 146.83, 174.61], [174.61, 220, 261.63], [130.81, 164.81, 196]];
+    const CHORDS_SYNTH = [[146.83, 174.61, 220], [174.61, 220, 261.63], [130.81, 164.81, 196], [98, 116.54, 146.83]];
+    const MOTIF_XM = [293.66, 349.23, 440, 523.25, 440, 349.23, 392, 349.23];
+    const MOTIF_SYNTH = [349.23, 440, 523.25, 698.46, 523.25, 440, 392, 349.23];
+    const BASS_XM = [73.42, 58.27, 87.31, 65.41];
+    const BASS_SYNTH = [73.42, 87.31, 65.41, 49];
 
     function ensureAudio() {
       if (save.music === "off") return null;
@@ -551,19 +553,32 @@
       g.gain.setValueAtTime(0.0008, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
       o.connect(g); g.connect(ctxA.destination); o.start(t); o.stop(t + dur + 0.02);
     }
+    function playPad(freq, dur, vol) {
+      const ctxA = ensureAudio(); if (!ctxA) return;
+      const t = ctxA.currentTime, o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.4);
+      g.gain.setValueAtTime(vol, t + dur - 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctxA.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
     function startMusicLoop() {
       if (musicTimer) clearInterval(musicTimer);
       musicTimer = setInterval(() => {
         if (save.music === "off") return;
-        const idx = stepIdx % 8;
-        const boost = state.running && state.surgeActive > 0 ? 1.2 : 1;
-        const arp = save.music === "synth" ? ARP_SYNTH : ARP_XM;
+        const idx = stepIdx % 16, bar = Math.floor(stepIdx / 16) % 4;
+        const chords = save.music === "synth" ? CHORDS_SYNTH : CHORDS_XM;
+        const motif = save.music === "synth" ? MOTIF_SYNTH : MOTIF_XM;
         const bass = save.music === "synth" ? BASS_SYNTH : BASS_XM;
-        if (idx % 2 === 0) playTone(bass[idx] * boost, 0.2, "sawtooth", state.running ? 0.036 : 0.02);
-        playTone(arp[idx] * boost, 0.13, save.music === "synth" ? "square" : "triangle", state.running ? 0.038 : 0.024);
-        if (idx % 2 === 1 && state.running) playTone(1760, 0.032, "sine", 0.012, 980);
+        const intensity = state.running && state.surgeActive > 0 ? 1.08 : 1;
+        if (idx === 0) chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), 3.35, 0.007 * intensity));
+        if (idx === 0 || idx === 8) playTone(bass[bar], 0.38, "sine", 0.014 * intensity);
+        if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], 0.3, "sine", 0.012 * intensity);
+        if (idx % 4 === 2 && state.running) playTone(1318.5, 0.035, "sine", 0.0035);
         stepIdx++;
-      }, 178);
+      }, 215);
+      stepIdx = 0;
     }
     function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
 
@@ -735,7 +750,7 @@
     const state = {
       running: false, elapsed: 0, score: 0, timeLeft: 60, combo: 1, comboDecay: 0,
       smashed: 0, nearCount: 0, magnetTimer: 0, missionProg: 0, missionTimer: STAGES[0].mission.seconds, missionComplete: false, missionExpired: false, missionUiTimer: 0,
-      stage: 0, stageBannerTimeout: null, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
+      stage: 0, briefingTimer: 0, stageBannerTimeout: null, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
       dashInvuln: 0, shake: 0, spawnTimer: 0.75, lane: 1, y: 0, vy: 0, slideTimer: 0, entities: [], menuOrbit: 0
     };
 
@@ -743,7 +758,10 @@
       const stage = STAGES[state.stage % STAGES.length], mission = stage.mission;
       const progress = Math.min(mission.target, state.missionProg);
       document.getElementById("missionTitle").textContent = `SECTOR ${String(state.stage + 1).padStart(2, "0")} · ${mission.label}`;
-      if (save.mode === "practice") {
+      if (state.briefingTimer > 0) {
+        document.getElementById("missionDesc").textContent = `BRIEFING · ${stage.brief} · Comienza en ${Math.ceil(state.briefingTimer)}s`;
+        document.getElementById("missionClock").textContent = "PAUSA";
+      } else if (save.mode === "practice") {
         document.getElementById("missionDesc").textContent = `PRÁCTICA · ${stage.brief}`;
         document.getElementById("missionClock").textContent = "∞";
       } else if (state.missionComplete) {
@@ -764,6 +782,8 @@
       state.missionComplete = false;
       state.missionExpired = false;
       state.missionUiTimer = 0;
+      state.briefingTimer = showBrief ? 6.5 : 0;
+      if (showBrief && state.running) clearEntities();
       applyStage3D(stageIndex);
       updateMissionUI();
       if (showBrief) {
@@ -773,7 +793,7 @@
         const banner = document.getElementById("stageBanner");
         banner.classList.add("show");
         clearTimeout(state.stageBannerTimeout);
-        state.stageBannerTimeout = setTimeout(() => banner.classList.remove("show"), 4200);
+        state.stageBannerTimeout = setTimeout(() => banner.classList.remove("show"), 6500);
       }
     }
     function progressMission(type, amt = 1) {
@@ -866,12 +886,12 @@
     }
 
     function clearEntities() { state.entities.forEach(e => scene.remove(e.mesh)); state.entities = []; }
-    function shiftLane(dir) { if (state.running) { const n = Math.max(0, Math.min(2, state.lane + dir)); if (n !== state.lane) { state.lane = n; state.dashInvuln = 0.28; playTone(340, 0.08, "triangle", 0.08, 620); } } }
-    function jump() { if (state.running && state.y <= 0.05) { state.vy = 14.5; playTone(260, 0.13, "sine", 0.09, 720); } }
-    function slide() { if (state.running) { if (state.y > 0.2) state.vy = -20; state.slideTimer = 0.55; playTone(190, 0.11, "sawtooth", 0.06, 90); } }
+    function shiftLane(dir) { if (state.running && state.briefingTimer <= 0) { const n = Math.max(0, Math.min(2, state.lane + dir)); if (n !== state.lane) { state.lane = n; state.dashInvuln = 0.28; playTone(340, 0.08, "triangle", 0.08, 620); } } }
+    function jump() { if (state.running && state.briefingTimer <= 0 && state.y <= 0.05) { state.vy = 14.5; playTone(260, 0.13, "sine", 0.09, 720); } }
+    function slide() { if (state.running && state.briefingTimer <= 0) { if (state.y > 0.2) state.vy = -20; state.slideTimer = 0.55; playTone(190, 0.11, "sawtooth", 0.06, 90); } }
 
     function triggerEmp() {
-      if (!state.running || state.empCharge < 100) return;
+      if (!state.running || state.briefingTimer > 0 || state.empCharge < 100) return;
       state.empCharge = 0; state.empWave = 1.0; state.shake = 0.45; vibrate(90); playTone(120, 0.35, "sawtooth", 0.14, 960);
       let cleared = 0;
       for (let i = state.entities.length - 1; i >= 0; i--) {
@@ -881,7 +901,7 @@
       recordMedalStat("emp", 1); recordMedalStat("obstacles", cleared); progressMission("smash", cleared);
     }
     function triggerSurge() {
-      if (!state.running || state.surge < 100 || state.surgeActive > 0) return;
+      if (!state.running || state.briefingTimer > 0 || state.surge < 100 || state.surgeActive > 0) return;
       state.surge = 0; state.surgeActive = 4.8; state.shake = 0.35; vibrate([60, 40, 90]);
       recordMedalStat("surges", 1); playTone(440, 0.28, "sawtooth", 0.12, 1240);
     }
@@ -1000,7 +1020,7 @@
       document.getElementById("practiceEl").style.display = save.mode === "practice" ? "inline-block" : "none";
     }
     function syncMusicBtn() {
-      const labels = { xm: "XM", synth: "SYNTH", off: "MUTE" };
+      const labels = { xm: "SCORE", synth: "PULSE", off: "MUTE" };
       document.getElementById("musicBtn").textContent = labels[save.music] || "XM";
     }
     document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); updateMissionUI(); });
@@ -1022,7 +1042,7 @@
     function loop(now) {
       requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const spd = (state.running ? state.speed : 15) * (state.surgeActive > 0 ? 1.24 : 1);
+      const spd = (state.running ? (state.briefingTimer > 0 ? 0 : state.speed) : 15) * (state.surgeActive > 0 ? 1.24 : 1);
 
       trackSegments.forEach(segment => {
         segment.position.z += spd * dt;
@@ -1048,7 +1068,7 @@
         r.rotation.z += dt * (i % 2 === 0 ? 1.2 : -1.4);
       });
 
-      if (state.running) {
+      if (state.running && state.briefingTimer <= 0) {
         state.elapsed += dt;
         const targetSpd = save.mode === "practice" ? 26 : Math.min(68, 24 + Math.max(0, state.elapsed - 4) * 1.15);
         state.speed += (targetSpd - state.speed) * Math.min(1, dt * 2.5);
@@ -1159,6 +1179,13 @@
         document.getElementById("magnetEl").textContent = `IMÁN ${state.magnetTimer.toFixed(1)}s`;
         document.getElementById("surgeFill").style.width = `${state.surgeActive > 0 ? (state.surgeActive / 4.8) * 100 : state.surge}%`;
         document.getElementById("empBtn").textContent = state.empCharge >= 100 ? "EMP LISTO" : `EMP ${Math.floor(state.empCharge)}%`;
+      } else if (state.running) {
+        state.briefingTimer = Math.max(0, state.briefingTimer - dt);
+        state.missionUiTimer += dt;
+        if (state.missionUiTimer >= 0.25) {
+          state.missionUiTimer = 0;
+          updateMissionUI();
+        }
       } else {
         state.menuOrbit += dt * 0.65;
         playerGroup.position.x = trackCenterAt(0) + Math.sin(state.menuOrbit) * 1.4;
