@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v6.2</title>
+  <title>METRO DASH 3D // XM Scanner v6.3</title>
   <meta name="application-name" content="METRO DASH 3D" />
   <meta name="apple-mobile-web-app-title" content="METRO DASH 3D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -522,9 +522,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v6.2</div>
+        <div class="tag">XM SCANNER v6.3</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Trazada con rebufo, rampas físicas y lectura limpia en Void.</p>
+        <p id="menuDesc">Trazada con rebufo, rampas iluminadas y lectura limpia en Void.</p>
 
         <div class="run-stats" id="runStats" style="display:none;">
           <div class="stat-box"><div class="stat-val" id="statNear">0</div><div class="stat-lbl">NEAR MISS</div></div>
@@ -628,7 +628,7 @@
       },
       {
         name: "CIRCUITO 4 · GLYPH VOID",
-        sky: 0x04091a, fog: 0x0b1738, rail: 0x38bdf8, sun: 0xe879f9, ground: 0x0a1736, isVoid: true,
+        sky: 0x060d24, fog: 0x0d1c42, rail: 0x38bdf8, sun: 0xe879f9, ground: 0x12264d, isVoid: true,
         curveAmp: 9.2, elevAmp: 2.9, freqX: 0.015, freqY: 0.018,
         env: "Túnel orbital con ondas amplias y cámara elevada.",
         goal: "Mantén la trazada limpia entre anillos exteriores."
@@ -851,6 +851,28 @@
       const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 18); return tex;
     }
 
+    function createRampTexture() {
+      const c = document.createElement("canvas"); c.width = 128; c.height = 256; const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 256, 0, 0);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.55, "#0891b2");
+      grad.addColorStop(1, "#fde047");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 256);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 8;
+      for (let y = 216; y >= 36; y -= 44) {
+        ctx.beginPath();
+        ctx.moveTo(22, y + 22);
+        ctx.lineTo(64, y);
+        ctx.lineTo(106, y + 22);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
     function createHazardTexture(primary, secondary) {
       const c = document.createElement("canvas"); c.width = 128; c.height = 64; const ctx = c.getContext("2d");
       ctx.fillStyle = secondary; ctx.fillRect(0, 0, 128, 64); ctx.fillStyle = primary;
@@ -875,8 +897,8 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(BASE_WORLDS[0].sky); scene.fog = new THREE.FogExp2(BASE_WORLDS[0].fog, 0.0075);
 
-    const camera = new THREE.PerspectiveCamera(60, frame.clientWidth / frame.clientHeight, 0.1, 240);
-    camera.position.set(0, 6.8, 13.5); camera.lookAt(0, 1.2, -26);
+    const camera = new THREE.PerspectiveCamera(62, frame.clientWidth / frame.clientHeight, 1.5, 240);
+    camera.position.set(0, 7.2, 14.6); camera.lookAt(0, 0.8, -28);
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -888,12 +910,11 @@
     const rimLight = new THREE.PointLight(0x22d3ee, 4.2, 30); scene.add(rimLight);
 
     const LANE_X = [-2.5, 0, 2.5];
-    const roadTex = createRoadTexture(), shadowTex = createShadowTexture();
+    const roadTex = createRoadTexture(), shadowTex = createShadowTexture(), rampTex = createRampTexture();
     const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadTex, roughness: 0.38, metalness: 0.45, side: THREE.DoubleSide });
     const curbMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
     const railMat = new THREE.MeshBasicMaterial({ color: BASE_WORLDS[0].rail });
 
-    // Malla continua de circuito
     const RIBBON_SEGS = 56, RIBBON_STEP = 3.2, HALF_W = 8.2;
     const ribbonPos = new Float32Array((RIBBON_SEGS + 1) * 2 * 3);
     const ribbonUv = new Float32Array((RIBBON_SEGS + 1) * 2 * 2);
@@ -924,7 +945,6 @@
     laneLine1.material = railMat; laneLine2.material = railMat;
     scene.add(edgeL, edgeR, laneLine1, laneLine2);
 
-    // Franjas sutiles de rebufo (sin aros intrusivos)
     const slipMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.14, side: THREE.DoubleSide });
     const slipStrip = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 26), slipMat);
     slipStrip.rotation.x = -Math.PI / 2;
@@ -979,7 +999,6 @@
     }
     scene.add(voidGroup);
 
-    // ===== NAVE INTERCEPTOR XM (CON CONTRASTE Y SILUETA EN VOID) =====
     const playerGroup = new THREE.Group();
     const shipModel = new THREE.Group();
     shipModel.scale.setScalar(0.64);
@@ -1087,7 +1106,7 @@
 
     const state = {
       running: false, paused: false, levelBrief: false, elapsed: 0, score: 0, timeLeft: 60, combo: 1, comboDecay: 0,
-      streakBonusTimer: 0, slipLane: 1, slipTimer: 0, machinaTimer: 0,
+      streakBonusTimer: 0, slipLane: 1, slipTimer: 9, machinaTimer: 0,
       smashed: 0, nearCount: 0, magnetTimer: 0, missionIdx: 0, missionProg: 0,
       world: 0, selectedStartWorld: 0, levelStartScore: 0, nextWorldScore: 9500, nextBossScore: 3000,
       speed: 21, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
@@ -1161,12 +1180,41 @@
 
     function buildRampMesh() {
       const g = new THREE.Group();
-      const rampGeo = new THREE.BoxGeometry(2.15, 0.32, 4.4);
-      const rampMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.7 });
-      const deck = new THREE.Mesh(rampGeo, rampMat);
-      deck.position.set(0, 0.45, 0);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.6, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.04;
+
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.28 });
+      const deckMat = new THREE.MeshStandardMaterial({ map: rampTex, emissive: 0x22d3ee, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.6 });
+      const railGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+      const wedge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), baseMat);
+      wedge.position.set(0, 0.45, 0);
+      wedge.rotation.x = 0.24;
+
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.12, 4.55), deckMat);
+      deck.position.set(0, 0.94, 0.02);
       deck.rotation.x = 0.24;
-      g.add(deck);
+
+      const railL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 4.55), railGlowMat);
+      railL.position.set(-1.08, 0.98, 0.02);
+      railL.rotation.x = 0.24;
+      const railR = railL.clone();
+      railR.position.x = 1.08;
+
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.18, 0.28), railGlowMat);
+      lip.position.set(0, 1.44, -2.05);
+
+      const chevronMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.82 });
+      const chev1 = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.66, 3), chevronMat);
+      chev1.rotation.x = -Math.PI / 2; chev1.rotation.z = Math.PI;
+      chev1.position.set(0, 1.72, -2.45);
+      const chev2 = chev1.clone();
+      chev2.position.set(0, 2.28, -3.55);
+      chev2.scale.setScalar(0.84);
+
+      g.add(shadow, wedge, deck, railL, railR, lip, chev1, chev2);
+      g.userData.chev1 = chev1;
+      g.userData.chev2 = chev2;
       return g;
     }
 
@@ -1220,7 +1268,7 @@
       } else if (r < trainChance) {
         type = "train"; mesh = buildTrainMesh(state.machinaTimer > 0 ? 0xfde047 : (state.world % 2 ? 0x34d399 : 0xfb7185), false); relY = 0;
       } else if (r < 0.52) { type = Math.random() < 0.55 ? "barrier" : "arch"; mesh = buildBarrierMesh(type === "arch"); relY = 0; }
-      else if (r < 0.64) { type = "ramp"; mesh = buildRampMesh(); relY = 0; }
+      else if (r < 0.65) { type = "ramp"; mesh = buildRampMesh(); relY = 0; }
       else if (r < 0.92) { type = "orb"; mesh = buildOrbMesh(); relY = 1.2; }
       else { type = "magnet"; mesh = buildMagnetMesh(); relY = 1.4; }
       scene.add(mesh);
@@ -1419,7 +1467,6 @@
       const baseSample = sampleCircuit(0, state.world);
       updateRibbonAndLines(baseSample, state.trackDist);
 
-      // Franja de rebufo en el carril activo
       const slipP = sampleCircuit(-14, state.world);
       slipStrip.position.set(slipP.cx - baseSample.cx + LANE_X[state.slipLane], slipP.cy - baseSample.cy + 0.05, -14);
       slipStrip.rotation.set(slipP.pitch - Math.PI / 2, slipP.yaw, slipP.bank);
@@ -1472,6 +1519,8 @@
       cfOutline.position.set(playerGroup.position.x * 0.25, baseSample.cy, 0);
       document.getElementById("cfEl").style.display = (activeSim && inSlip) ? "inline-block" : "none";
 
+      const hoverY = curWorld.isVoid ? 0.55 : 0.22;
+
       if (activeSim) {
         state.elapsed += dt; state.streakBonusTimer += dt;
         if (state.streakBonusTimer >= 20) { state.streakBonusTimer = 0; if (save.mode !== "practice") { save.coins += 25; persist(); renderShop(); showNearPop("RACHA +25 XM"); } }
@@ -1505,10 +1554,10 @@
         if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
         const sliding = state.slideTimer > 0 && state.y < 0.2;
 
-        playerGroup.position.set(state.laneOffsetX, baseSample.cy + state.y, 0);
+        playerGroup.position.set(state.laneOffsetX, baseSample.cy + hoverY + state.y, 0);
         playerGroup.rotation.set(baseSample.pitch, baseSample.yaw, bank);
         shipModel.scale.y += ((sliding ? 0.54 : 0.64) - shipModel.scale.y) * Math.min(1, dt * 22);
-        shipShadow.position.y = 0.05 - state.y; shipShadow.scale.setScalar(Math.max(0.55, 1 - state.y * 0.12));
+        shipShadow.position.y = 0.05 - (hoverY + state.y); shipShadow.scale.setScalar(Math.max(0.55, 1 - (hoverY + state.y) * 0.12));
 
         groundRingMat.color.setHex(state.surgeActive > 0 ? 0xfde047 : activeTrimHex);
         groundRingMat.opacity = state.surgeActive > 0 ? 0.72 : state.dashInvuln > 0 ? 0.42 : 0;
@@ -1525,6 +1574,11 @@
 
           if (e.mesh.userData && e.mesh.userData.core) {
             e.mesh.userData.core.rotation.y += dt * 4; e.mesh.userData.gyro.rotation.x += dt * 2.5;
+          }
+          if (e.type === "ramp" && e.mesh.userData.chev1) {
+            const pulse = 0.65 + 0.35 * Math.sin(now * 0.012 + i);
+            e.mesh.userData.chev1.material.opacity = pulse;
+            e.mesh.userData.chev2.material.opacity = 0.5 + 0.5 * Math.cos(now * 0.012 + i);
           }
           if (e.type === "orb") {
             e.mesh.rotation.y += dt * 3.8;
@@ -1547,7 +1601,7 @@
                 state.vy = 21.5;
                 state.score += 120 * state.combo;
                 showNearPop("RAMPA +BOOST");
-                burstSparks(e.mesh.position.x, e.mesh.position.y + 0.6, e.mesh.position.z, 0xfde047, 7);
+                burstSparks(e.mesh.position.x, e.mesh.position.y + 1.2, e.mesh.position.z, 0xfde047, 8);
                 playTone(320, 0.16, "triangle", 0.08, 920);
               }
               continue;
@@ -1596,7 +1650,7 @@
         document.getElementById("speedVignette").classList.toggle("hot", state.surgeActive > 0 || inSlip || state.combo >= 5);
       } else if (!state.running) {
         state.menuOrbit += dt * 0.6;
-        playerGroup.position.set(Math.sin(state.menuOrbit) * 1.2, baseSample.cy, 0);
+        playerGroup.position.set(Math.sin(state.menuOrbit) * 1.2, baseSample.cy + hoverY, 0);
         playerGroup.rotation.set(baseSample.pitch, baseSample.yaw + Math.sin(state.menuOrbit * 0.8) * 0.3, baseSample.bank);
         document.getElementById("speedVignette").classList.remove("hot");
       }
@@ -1612,16 +1666,16 @@
       const orbitX = state.running ? 0 : Math.sin(state.menuOrbit * 0.7) * 1.8;
       const shakeX = (Math.random() - 0.5) * state.shake;
       const shakeY = (Math.random() - 0.5) * state.shake;
-      const voidCamLift = curWorld.isVoid ? 1.15 : 0;
+      const voidCamLift = curWorld.isVoid ? 1.4 : 0.4;
       camera.position.set(
         playerGroup.position.x * 0.52 + orbitX + shakeX,
-        baseSample.cy + 6.9 + voidCamLift + state.y * 0.2 + shakeY,
-        13.8
+        baseSample.cy + 7.2 + voidCamLift + state.y * 0.2 + shakeY,
+        14.6
       );
       const lookAhead = sampleCircuit(-28, state.world);
       camera.lookAt(
         lookAhead.cx - baseSample.cx + playerGroup.position.x * 0.22,
-        lookAhead.cy + 1.0 + state.y * 0.12,
+        lookAhead.cy - 0.8 + state.y * 0.12,
         -28
       );
       composer.render();
