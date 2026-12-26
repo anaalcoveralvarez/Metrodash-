@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v6.3</title>
+  <title>METRO DASH 3D // XM Scanner v6.4</title>
   <meta name="application-name" content="METRO DASH 3D" />
   <meta name="apple-mobile-web-app-title" content="METRO DASH 3D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -522,9 +522,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v6.3</div>
+        <div class="tag">XM SCANNER v6.4</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Trazada con rebufo, rampas iluminadas y lectura limpia en Void.</p>
+        <p id="menuDesc">Flechas de trazada, paisajes con horizonte y nave siempre visible.</p>
 
         <div class="run-stats" id="runStats" style="display:none;">
           <div class="stat-box"><div class="stat-val" id="statNear">0</div><div class="stat-lbl">NEAR MISS</div></div>
@@ -614,9 +614,9 @@
       },
       {
         name: "CIRCUITO 2 · SHAPER RIDGE",
-        sky: 0x051a19, fog: 0x0b332e, rail: 0x34d399, sun: 0x6ee7b7, ground: 0x0b2e2a, isVoid: false,
+        sky: 0x071f1d, fog: 0x0e3d37, rail: 0x34d399, sun: 0x6ee7b7, ground: 0x0e332f, isVoid: false,
         curveAmp: 7.2, elevAmp: 2.7, freqX: 0.014, freqY: 0.019,
-        env: "Subidas largas, bajadas rápidas y monolitos lejanos.",
+        env: "Cordillera iluminada con pilares anclados y rasantes.",
         goal: "Gana impulso en las bajadas y mantén el combo."
       },
       {
@@ -628,7 +628,7 @@
       },
       {
         name: "CIRCUITO 4 · GLYPH VOID",
-        sky: 0x060d24, fog: 0x0d1c42, rail: 0x38bdf8, sun: 0xe879f9, ground: 0x12264d, isVoid: true,
+        sky: 0x07122e, fog: 0x102352, rail: 0x38bdf8, sun: 0xe879f9, ground: 0x152c5e, isVoid: true,
         curveAmp: 9.2, elevAmp: 2.9, freqX: 0.015, freqY: 0.018,
         env: "Túnel orbital con ondas amplias y cámara elevada.",
         goal: "Mantén la trazada limpia entre anillos exteriores."
@@ -842,11 +842,11 @@
 
     function createRoadTexture() {
       const c = document.createElement("canvas"); c.width = 256; c.height = 256; const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0a101d"; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = "rgba(34, 211, 238, 0.14)";
+      ctx.fillStyle = "#0c1526"; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "rgba(34, 211, 238, 0.16)";
       ctx.fillRect(68, 0, 3, 256);
       ctx.fillRect(185, 0, 3, 256);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.08)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.09)"; ctx.lineWidth = 1;
       for (let y = 0; y <= 256; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
       const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 18); return tex;
     }
@@ -892,22 +892,22 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(BASE_WORLDS[0].sky); scene.fog = new THREE.FogExp2(BASE_WORLDS[0].fog, 0.0075);
+    scene.background = new THREE.Color(BASE_WORLDS[0].sky); scene.fog = new THREE.FogExp2(BASE_WORLDS[0].fog, 0.0068);
 
-    const camera = new THREE.PerspectiveCamera(62, frame.clientWidth / frame.clientHeight, 1.5, 240);
-    camera.position.set(0, 7.2, 14.6); camera.lookAt(0, 0.8, -28);
+    const camera = new THREE.PerspectiveCamera(62, frame.clientWidth / frame.clientHeight, 0.6, 240);
+    camera.position.set(0, 6.8, 13.4); camera.lookAt(0, 0.8, -26);
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(new THREE.Vector2(frame.clientWidth, frame.clientHeight), isMobile ? 0.14 : 0.24, 0.35, 0.9);
     composer.addPass(bloomPass);
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.55));
-    const dirLight = new THREE.DirectionalLight(0xffedd5, 2.6); dirLight.position.set(14, 28, 12); scene.add(dirLight);
-    const rimLight = new THREE.PointLight(0x22d3ee, 4.2, 30); scene.add(rimLight);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.65));
+    const dirLight = new THREE.DirectionalLight(0xffedd5, 2.7); dirLight.position.set(14, 28, 12); scene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x22d3ee, 4.8, 34); scene.add(rimLight);
 
     const LANE_X = [-2.5, 0, 2.5];
     const roadTex = createRoadTexture(), shadowTex = createShadowTexture(), rampTex = createRampTexture();
@@ -932,6 +932,7 @@
     ribbonGeo.setAttribute("uv", new THREE.BufferAttribute(ribbonUv, 2));
     ribbonGeo.setIndex(ribbonIdx);
     const roadRibbon = new THREE.Mesh(ribbonGeo, groundMat);
+    roadRibbon.position.y = -0.06;
     scene.add(roadRibbon);
 
     function makeEdgeLine(offsetX) {
@@ -945,16 +946,23 @@
     laneLine1.material = railMat; laneLine2.material = railMat;
     scene.add(edgeL, edgeR, laneLine1, laneLine2);
 
-    const slipMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.14, side: THREE.DoubleSide });
-    const slipStrip = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 26), slipMat);
-    slipStrip.rotation.x = -Math.PI / 2;
-    scene.add(slipStrip);
+    // Flechas de trazada / rebufo (sin franja amarilla continua)
+    const slipArrows = [];
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+    const arrowGeo = new THREE.ConeGeometry(0.46, 1.05, 3);
+    arrowGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(arrowGeo, arrowMat);
+      scene.add(m);
+      slipArrows.push({ mesh: m, offsetS: -8 - i * 8.5 });
+    }
 
     const cfPts = [new THREE.Vector3(0, 0.25, -19), new THREE.Vector3(-7.4, 0.25, -1.5), new THREE.Vector3(7.4, 0.25, -1.5)];
     const cfOutlineMat = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
     const cfOutline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(cfPts), cfOutlineMat);
     scene.add(cfOutline);
 
+    // Mundo 1: Ciudad
     const cityGroup = new THREE.Group();
     const arches = [], archMat = new THREE.MeshStandardMaterial({ color: 0x161b29, metalness: 0.7, roughness: 0.35 });
     const ribMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
@@ -975,14 +983,26 @@
     }
     scene.add(cityGroup);
 
+    // Mundo 2: Shaper Ridge (cordillera con bases y picos anclados)
     const shaperGroup = new THREE.Group(); shaperGroup.visible = false;
-    const monoliths = [], monoMat = new THREE.MeshStandardMaterial({ color: 0x065f46, emissive: 0x10b981, emissiveIntensity: 0.45 });
-    for (let i = 0; i < 10; i++) {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(2.3, 10, 4), monoMat); cone.rotation.x = Math.PI;
-      shaperGroup.add(cone); monoliths.push({ mesh: cone, s: -i * 18, side: i % 2 === 0 ? -1 : 1, dist: 16.5 + (i % 3) * 3.5 });
+    const peaks = [];
+    const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x0b3b35, emissive: 0x0f766e, emissiveIntensity: 0.35, roughness: 0.6, metalness: 0.3 });
+    const crestMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.55 });
+    for (let i = 0; i < 14; i++) {
+      const g = new THREE.Group();
+      const h = 16 + (i * 5) % 18;
+      const r = 5.2 + (i % 3) * 2.1;
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), ridgeMat);
+      peak.position.set(0, h * 0.5 - 6, 0);
+      const glow = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), crestMat);
+      glow.position.set(0, h - 5.2, 0);
+      g.add(peak, glow);
+      shaperGroup.add(g);
+      peaks.push({ group: g, glow, s: -i * 15 - 10, side: i % 2 === 0 ? -1 : 1, dist: 16.5 + (i % 3) * 4.8 });
     }
     scene.add(shaperGroup);
 
+    // Mundo 3: Machina
     const machinaGroup = new THREE.Group(); machinaGroup.visible = false;
     const machinaSpikes = [], spikeMat = new THREE.MeshStandardMaterial({ color: 0x4c0519, emissive: 0xf43f5e, emissiveIntensity: 0.55 });
     for (let i = 0; i < 8; i++) {
@@ -991,6 +1011,7 @@
     }
     scene.add(machinaGroup);
 
+    // Mundo 4: Void
     const voidGroup = new THREE.Group(); voidGroup.visible = false;
     const voidRings = [], voidRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 });
     for (let i = 0; i < 9; i++) {
@@ -999,14 +1020,15 @@
     }
     scene.add(voidGroup);
 
+    // Nave Interceptor XM
     const playerGroup = new THREE.Group();
     const shipModel = new THREE.Group();
-    shipModel.scale.setScalar(0.64);
+    shipModel.scale.setScalar(0.68);
 
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0e7490, metalness: 0.82, roughness: 0.22, emissive: 0x164e63, emissiveIntensity: 0.35 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.65, roughness: 0.18, emissive: 0xfde047, emissiveIntensity: 0.65 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0e7490, metalness: 0.82, roughness: 0.22, emissive: 0x164e63, emissiveIntensity: 0.45 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.65, roughness: 0.18, emissive: 0xfde047, emissiveIntensity: 0.72 });
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.88, roughness: 0.25 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.8, metalness: 0.95, roughness: 0.08 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.85, metalness: 0.95, roughness: 0.08 });
     const coreFlameMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
 
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.36, 3.6), darkMat); chassis.position.set(0, 0.42, 0.1);
@@ -1026,7 +1048,7 @@
     const thrusterR = thrusterL.clone(); thrusterR.position.x = 0.42;
     const flameR = flameL.clone(); flameR.position.x = 0.42;
 
-    const ribbonMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.24 });
+    const ribbonMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28 });
     const ribbonL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 2.2), ribbonMat); ribbonL.position.set(-0.42, 0.76, 3.25);
     const ribbonR = ribbonL.clone(); ribbonR.position.x = 0.42;
 
@@ -1188,33 +1210,25 @@
       const railGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
 
       const wedge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), baseMat);
-      wedge.position.set(0, 0.45, 0);
-      wedge.rotation.x = 0.24;
+      wedge.position.set(0, 0.45, 0); wedge.rotation.x = 0.24;
 
       const deck = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.12, 4.55), deckMat);
-      deck.position.set(0, 0.94, 0.02);
-      deck.rotation.x = 0.24;
+      deck.position.set(0, 0.94, 0.02); deck.rotation.x = 0.24;
 
       const railL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 4.55), railGlowMat);
-      railL.position.set(-1.08, 0.98, 0.02);
-      railL.rotation.x = 0.24;
-      const railR = railL.clone();
-      railR.position.x = 1.08;
+      railL.position.set(-1.08, 0.98, 0.02); railL.rotation.x = 0.24;
+      const railR = railL.clone(); railR.position.x = 1.08;
 
       const lip = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.18, 0.28), railGlowMat);
       lip.position.set(0, 1.44, -2.05);
 
       const chevronMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.82 });
       const chev1 = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.66, 3), chevronMat);
-      chev1.rotation.x = -Math.PI / 2; chev1.rotation.z = Math.PI;
-      chev1.position.set(0, 1.72, -2.45);
-      const chev2 = chev1.clone();
-      chev2.position.set(0, 2.28, -3.55);
-      chev2.scale.setScalar(0.84);
+      chev1.rotation.x = -Math.PI / 2; chev1.rotation.z = Math.PI; chev1.position.set(0, 1.72, -2.45);
+      const chev2 = chev1.clone(); chev2.position.set(0, 2.28, -3.55); chev2.scale.setScalar(0.84);
 
       g.add(shadow, wedge, deck, railL, railR, lip, chev1, chev2);
-      g.userData.chev1 = chev1;
-      g.userData.chev2 = chev2;
+      g.userData.chev1 = chev1; g.userData.chev2 = chev2;
       return g;
     }
 
@@ -1467,10 +1481,15 @@
       const baseSample = sampleCircuit(0, state.world);
       updateRibbonAndLines(baseSample, state.trackDist);
 
-      const slipP = sampleCircuit(-14, state.world);
-      slipStrip.position.set(slipP.cx - baseSample.cx + LANE_X[state.slipLane], slipP.cy - baseSample.cy + 0.05, -14);
-      slipStrip.rotation.set(slipP.pitch - Math.PI / 2, slipP.yaw, slipP.bank);
-      slipMat.opacity = activeSim ? (inSlip ? 0.24 : 0.11) : 0.05;
+      // Flechas de trazada animadas en el carril de rebufo
+      arrowMat.color.setHex(inSlip ? 0x34d399 : 0xfde047);
+      arrowMat.opacity = activeSim ? (inSlip ? 0.85 : 0.45) : 0.25;
+      slipArrows.forEach((ar, idx) => {
+        const s = -((state.trackDist * 1.4 + idx * 8.5) % 34) - 5;
+        const p = sampleCircuit(s, state.world);
+        ar.mesh.position.set(p.cx - baseSample.cx + LANE_X[state.slipLane], p.cy - baseSample.cy + 0.22, s);
+        ar.mesh.rotation.set(p.pitch, p.yaw, p.bank);
+      });
 
       if (cityGroup.visible) {
         arches.forEach(a => {
@@ -1488,12 +1507,12 @@
           t.mesh.rotation.y = p.yaw;
         });
       }
-      if (shaperGroup.visible) monoliths.forEach(m => {
-        if (!isFrozen) m.s += spd * 0.78 * dt;
-        if (m.s > 20) m.s -= 10 * 18;
-        const p = sampleCircuit(m.s, state.world);
-        m.mesh.position.set(p.cx - baseSample.cx + m.side * m.dist, p.cy - baseSample.cy + 12.0, m.s);
-        m.mesh.rotation.y += dt * 0.5;
+      if (shaperGroup.visible) peaks.forEach(pk => {
+        if (!isFrozen) pk.s += spd * 0.75 * dt;
+        if (pk.s > 22) pk.s -= 14 * 15;
+        const p = sampleCircuit(pk.s, state.world);
+        pk.group.position.set(p.cx - baseSample.cx + pk.side * pk.dist, p.cy - baseSample.cy - 2.5, pk.s);
+        pk.glow.rotation.y += dt * 1.4;
       });
       if (machinaGroup.visible) machinaSpikes.forEach(m => {
         if (!isFrozen) m.s += spd * 0.9 * dt;
@@ -1519,7 +1538,7 @@
       cfOutline.position.set(playerGroup.position.x * 0.25, baseSample.cy, 0);
       document.getElementById("cfEl").style.display = (activeSim && inSlip) ? "inline-block" : "none";
 
-      const hoverY = curWorld.isVoid ? 0.55 : 0.22;
+      const hoverY = curWorld.isVoid ? 0.65 : 0.28;
 
       if (activeSim) {
         state.elapsed += dt; state.streakBonusTimer += dt;
@@ -1554,15 +1573,16 @@
         if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
         const sliding = state.slideTimer > 0 && state.y < 0.2;
 
+        playerGroup.visible = true;
         playerGroup.position.set(state.laneOffsetX, baseSample.cy + hoverY + state.y, 0);
         playerGroup.rotation.set(baseSample.pitch, baseSample.yaw, bank);
-        shipModel.scale.y += ((sliding ? 0.54 : 0.64) - shipModel.scale.y) * Math.min(1, dt * 22);
+        shipModel.scale.y += ((sliding ? 0.56 : 0.68) - shipModel.scale.y) * Math.min(1, dt * 22);
         shipShadow.position.y = 0.05 - (hoverY + state.y); shipShadow.scale.setScalar(Math.max(0.55, 1 - (hoverY + state.y) * 0.12));
 
         groundRingMat.color.setHex(state.surgeActive > 0 ? 0xfde047 : activeTrimHex);
         groundRingMat.opacity = state.surgeActive > 0 ? 0.72 : state.dashInvuln > 0 ? 0.42 : 0;
         groundRing.rotation.z += dt * 2.2;
-        rimLight.position.set(playerGroup.position.x, playerGroup.position.y + 2.8, 2.5);
+        rimLight.position.set(playerGroup.position.x, playerGroup.position.y + 3.2, 3.5);
 
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) { spawnEntity(); state.spawnTimer = state.elapsed < 12 ? 0.92 : Math.max(0.62, 1.25 - (state.speed - 20) / 55); }
@@ -1650,6 +1670,7 @@
         document.getElementById("speedVignette").classList.toggle("hot", state.surgeActive > 0 || inSlip || state.combo >= 5);
       } else if (!state.running) {
         state.menuOrbit += dt * 0.6;
+        playerGroup.visible = true;
         playerGroup.position.set(Math.sin(state.menuOrbit) * 1.2, baseSample.cy + hoverY, 0);
         playerGroup.rotation.set(baseSample.pitch, baseSample.yaw + Math.sin(state.menuOrbit * 0.8) * 0.3, baseSample.bank);
         document.getElementById("speedVignette").classList.remove("hot");
@@ -1666,17 +1687,17 @@
       const orbitX = state.running ? 0 : Math.sin(state.menuOrbit * 0.7) * 1.8;
       const shakeX = (Math.random() - 0.5) * state.shake;
       const shakeY = (Math.random() - 0.5) * state.shake;
-      const voidCamLift = curWorld.isVoid ? 1.4 : 0.4;
+      const voidCamLift = curWorld.isVoid ? 1.1 : 0.2;
+      const lookAhead = sampleCircuit(-26, state.world);
       camera.position.set(
         playerGroup.position.x * 0.52 + orbitX + shakeX,
-        baseSample.cy + 7.2 + voidCamLift + state.y * 0.2 + shakeY,
-        14.6
+        playerGroup.position.y + 6.3 + voidCamLift + shakeY,
+        13.2
       );
-      const lookAhead = sampleCircuit(-28, state.world);
       camera.lookAt(
-        lookAhead.cx - baseSample.cx + playerGroup.position.x * 0.22,
-        lookAhead.cy - 0.8 + state.y * 0.12,
-        -28
+        lookAhead.cx - baseSample.cx + playerGroup.position.x * 0.32,
+        playerGroup.position.y + 0.65 + (lookAhead.cy - baseSample.cy) * 0.35,
+        -26
       );
       composer.render();
     }
