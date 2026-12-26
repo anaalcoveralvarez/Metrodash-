@@ -177,58 +177,52 @@
 
     .medal-fly {
       position: absolute;
-      inset: 0;
+      top: 112px;
+      left: 50%;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 9px;
+      max-width: calc(100% - 24px);
+      padding: 7px 12px 7px 7px;
+      border: 1px solid rgba(253, 224, 71, 0.7);
+      border-radius: 16px;
+      background: rgba(7, 17, 26, 0.9);
+      backdrop-filter: blur(10px);
       pointer-events: none;
-      z-index: 20;
+      z-index: 8;
       opacity: 0;
-      perspective: 900px;
+      transform: translate(-50%, -8px);
     }
-    .medal-fly.active { animation: medalZoomIn 2.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .medal-fly.active { animation: medalToast 2.8s ease forwards; }
     .medal-disc {
-      width: 120px;
-      height: 120px;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 46px;
+      font-size: 20px;
       background: radial-gradient(circle at 30% 25%, #fffbeb, #fde047 45%, #d97706 85%, #78350f 100%);
-      border: 4px solid rgba(103, 232, 249, 0.9);
-      box-shadow: 0 0 0 10px rgba(34, 211, 238, 0.22), 0 0 55px rgba(253, 224, 71, 0.75);
-      transform-style: preserve-3d;
+      border: 2px solid rgba(103, 232, 249, 0.9);
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.42);
     }
     .medal-disc.tier-bronze { background: radial-gradient(circle at 30% 25%, #ffedd5, #fb923c 50%, #9a3412 90%); }
     .medal-disc.tier-silver { background: radial-gradient(circle at 30% 25%, #f8fafc, #cbd5e1 50%, #475569 90%); }
     .medal-disc.tier-gold   { background: radial-gradient(circle at 30% 25%, #fffbeb, #fde047 48%, #b45309 90%); }
-    .medal-fly.active .medal-disc { animation: medalSpinPop 2.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .medal-label {
-      margin-top: 14px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: rgba(7, 17, 26, 0.9);
-      border: 1px solid var(--gold);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       color: var(--gold);
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 950;
       letter-spacing: 0.08em;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
-    @keyframes medalZoomIn {
-      0%   { opacity: 0; }
-      14%  { opacity: 1; }
-      82%  { opacity: 1; }
-      100% { opacity: 0; }
-    }
-    @keyframes medalSpinPop {
-      0%   { transform: translateZ(-540px) scale(0.18) rotateY(-240deg); }
-      35%  { transform: translateZ(95px) scale(1.16) rotateY(15deg); }
-      55%  { transform: translateZ(65px) scale(1.04) rotateY(-12deg); }
-      82%  { transform: translateZ(75px) scale(1.06) rotateY(0deg); }
-      100% { transform: translateZ(260px) scale(1.55) rotateY(65deg); }
+    @keyframes medalToast {
+      0%   { opacity: 0; transform: translate(-50%, -8px); }
+      10%, 82% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -4px); }
     }
 
     .touch-bar {
@@ -337,6 +331,7 @@
     .box-item.locked { opacity: 0.56; }
     .box-title { font-size: 11.5px; font-weight: 900; color: var(--gold); }
     .box-desc { font-size: 10px; color: rgba(236,254,255,0.78); margin-top: 2px; }
+    .medal-item { min-height: 62px; }
     .shop-btn {
       margin-top: 6px; width: 100%; border: none; border-radius: 8px; padding: 5px;
       font-size: 10px; font-weight: 900; cursor: pointer; background: var(--xm); color: var(--ink);
@@ -393,9 +388,9 @@
 
     <div class="overlay open" id="menuOverlay">
       <div class="card">
-        <div class="tag">XM SCANNER v4.1 · PRÁCTICA LIBRE</div>
+        <div class="tag">XM SCANNER v5.0 · EXPEDICIÓN 3D</div>
         <h1 id="menuTitle">METRO DASH 3D</h1>
-        <p id="menuDesc">Arranque suave, misiones, imán XM, medallas 3D por niveles y modo Práctica sin choques.</p>
+        <p id="menuDesc">Surca diez sectores, esquiva convoyes y descubre 50 medallas en tu colección.</p>
 
         <div class="mode-row">
           <button class="mode-btn active" id="modeEndless">INFINITO</button>
@@ -406,7 +401,7 @@
         <div class="subtabs">
           <button class="subtab active" data-view="play">RESUMEN</button>
           <button class="subtab" data-view="shop">SKINS (<span id="shopCoins">0</span>)</button>
-          <button class="subtab" data-view="medals">MEDALLAS (<span id="medalCount">0/8</span>)</button>
+          <button class="subtab" data-view="medals">COLECCIÓN (<span id="medalCount">0/50</span>)</button>
         </div>
 
         <div id="view-play">
@@ -434,32 +429,57 @@
       { id: "prism",   name: "Prisma XM",      price: 650, body: 0x7c3aed, trim: 0xf472b6, emissive: 0x5b21b6 }
     ];
 
-    const MEDAL_DEFS = [
-      { id: "first_run", icon: "⚡", name: "Primer Enlace",   desc: "Puntos acumulados.",     steps: [500, 2000, 6000] },
-      { id: "combo5",    icon: "🔺", name: "Campo XM",        desc: "Combos altos.",          steps: [5, 7, 8] },
-      { id: "smash3",    icon: "💥", name: "Rompe-Portales",  desc: "Obstáculos rotos.",       steps: [3, 12, 30] },
-      { id: "stage3",    icon: "🌐", name: "Explorador",      desc: "Sectores alcanzados.",    steps: [3, 5, 8] },
-      { id: "emp_use",   icon: "🟢", name: "Pulso XM",        desc: "Pulsos EMP.",            steps: [1, 5, 15] },
-      { id: "overdrive", icon: "🔥", name: "Sobrecarga",      desc: "Overdrives activos.",     steps: [1, 6, 18] },
-      { id: "boss_hit",  icon: "🛡️", name: "Guardia Caído",   desc: "Guardias derrotados.",    steps: [1, 4, 10] },
-      { id: "near3",     icon: "✨", name: "Filo del Portal", desc: "Near Miss realizados.",   steps: [3, 12, 30] }
+    const MEDAL_SERIES = [
+      { metric: "score", icon: "⚡", entries: [["Primer Enlace", "Alcanza 500 puntos", 500], ["Carga Ascendente", "Alcanza 2.000 puntos", 2000], ["Pulso Imparable", "Alcanza 6.000 puntos", 6000], ["Frontera de Luz", "Alcanza 12.000 puntos", 12000], ["Más Allá del Umbral", "Alcanza 25.000 puntos", 25000]] },
+      { metric: "pickups", icon: "💠", entries: [["Recolector", "Recoge 10 XM", 10], ["Cazador de XM", "Recoge 50 XM", 50], ["Vórtice de Energía", "Recoge 100 XM", 100], ["Núcleo Viviente", "Recoge 250 XM", 250], ["Lluvia de Portales", "Recoge 500 XM", 500]] },
+      { metric: "combo", icon: "🔺", entries: [["Triángulo Activo", "Consigue combo x3", 3], ["Campo Resonante", "Consigue combo x5", 5], ["Convergencia", "Consigue combo x6", 6], ["Enlace Perfecto", "Consigue combo x7", 7], ["Singularidad XM", "Consigue combo x8", 8]] },
+      { metric: "obstacles", icon: "💥", entries: [["Chispa de Impacto", "Destruye 1 obstáculo", 1], ["Rompe-Rieles", "Destruye 5 obstáculos", 5], ["Demolición Orbital", "Destruye 15 obstáculos", 15], ["Furia de Titanio", "Destruye 30 obstáculos", 30], ["Cero Resistencia", "Destruye 60 obstáculos", 60]] },
+      { metric: "stages", icon: "🌌", entries: [["Primer Horizonte", "Llega al sector 2", 2], ["Jardín Esmeralda", "Llega al sector 3", 3], ["Forja Estelar", "Llega al sector 5", 5], ["Cartógrafo Cósmico", "Llega al sector 8", 8], ["Ruta Interdimensional", "Llega al sector 10", 10]] },
+      { metric: "emp", icon: "🟢", entries: [["Pulso Inicial", "Activa 1 EMP", 1], ["Onda Expansiva", "Activa 5 EMP", 5], ["Tormenta Electromagnética", "Activa 15 EMP", 15], ["Maestro del Pulso", "Activa 30 EMP", 30], ["Apagón Galáctico", "Activa 60 EMP", 60]] },
+      { metric: "surges", icon: "🔥", entries: [["Ignición", "Activa 1 overdrive", 1], ["Velocidad de Escape", "Activa 5 overdrives", 5], ["Cometa Cian", "Activa 15 overdrives", 15], ["Motor de Curvatura", "Activa 30 overdrives", 30], ["Más Rápido que la Luz", "Activa 60 overdrives", 60]] },
+      { metric: "bosses", icon: "🛡️", entries: [["Duelo con el Guardia", "Derrota 1 guardián", 1], ["Cazador de Colosos", "Derrota 3 guardianes", 3], ["Rompe-Flotas", "Derrota 6 guardianes", 6], ["Leyenda del Vacío", "Derrota 10 guardianes", 10], ["Fin de los Guardianes", "Derrota 20 guardianes", 20]] },
+      { metric: "nearMisses", icon: "✨", entries: [["A un Suspiro", "Haz 1 near miss", 1], ["Danza de Rieles", "Haz 5 near miss", 5], ["Viento de Neón", "Haz 15 near miss", 15], ["Sin un Rasguño", "Haz 30 near miss", 30], ["Intocable", "Haz 60 near miss", 60]] },
+      { metric: "runs", icon: "🚀", entries: [["Despegue", "Completa 1 expedición", 1], ["Piloto Frecuente", "Completa 5 expediciones", 5], ["Nómada Estelar", "Completa 15 expediciones", 15], ["Capitán de Flota", "Completa 30 expediciones", 30], ["Viajero Infinito", "Completa 60 expediciones", 60]] }
     ];
-
-    const TIER_NAMES = ["BLOQUEADO", "BRONCE", "PLATA", "ORO"];
-    const TIER_CLASSES = ["", "tier-bronze", "tier-silver", "tier-gold"];
+    const MEDAL_DEFS = MEDAL_SERIES.flatMap(({ metric, icon, entries }) => entries.map(([name, desc, target], index) => ({
+      id: `${metric}_${index + 1}`, metric, icon, name, desc, target
+    })));
 
     const save = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {
       best: 0, bestSprint: 0, bestPractice: 0, coins: 0, skin: "xm", owned: ["xm"],
       medalProg: {}, medals: [], mode: "endless", music: "xm"
     };
+    save.medalStats ||= {};
+    save.medalProg ||= {};
+    save.medals ||= [];
+    const legacyMedalStats = {
+      score: Math.max(save.best || 0, save.medalProg.first_run || 0),
+      combo: save.medalProg.combo5 || 0,
+      obstacles: save.medalProg.smash3 || 0,
+      stages: save.medalProg.stage3 || 0,
+      emp: save.medalProg.emp_use || 0,
+      surges: save.medalProg.overdrive || 0,
+      bosses: save.medalProg.boss_hit || 0,
+      nearMisses: save.medalProg.near3 || 0
+    };
+    Object.entries(legacyMedalStats).forEach(([metric, value]) => {
+      save.medalStats[metric] = Math.max(save.medalStats[metric] || 0, value);
+    });
+    const earnedMedals = MEDAL_DEFS.filter(def => (save.medalStats[def.metric] || 0) >= def.target).map(def => def.id);
+    save.medals = [...new Set([...save.medals.filter(id => MEDAL_DEFS.some(def => def.id === id)), ...earnedMedals])];
     const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
     const STAGES = [
-      { name: "SECTOR 01 · PORTAL ÁMBAR",   sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44 },
-      { name: "SECTOR 02 · CAMPO ESMERALDA",  sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7 },
-      { name: "SECTOR 03 · FORJA DE COBRE",   sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c },
-      { name: "SECTOR 04 · AURORA VIOLETA",   sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047 },
-      { name: "SECTOR 05 · ANOMALÍA ROJA",    sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18 }
+      { name: "SECTOR 01 · PORTAL ÁMBAR", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44 },
+      { name: "SECTOR 02 · CAMPO ESMERALDA", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7 },
+      { name: "SECTOR 03 · FORJA DE COBRE", sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c },
+      { name: "SECTOR 04 · AURORA VIOLETA", sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047 },
+      { name: "SECTOR 05 · ANOMALÍA ROJA", sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18 },
+      { name: "SECTOR 06 · OCÉANO DE NEÓN", sky: 0x082638, fog: 0x104257, rail: 0x38bdf8, sun: 0x67e8f9 },
+      { name: "SECTOR 07 · CINTURÓN DE HIELO", sky: 0x152338, fog: 0x243c59, rail: 0xa5f3fc, sun: 0xc4b5fd },
+      { name: "SECTOR 08 · CIUDAD FANTASMA", sky: 0x161b2e, fog: 0x282e49, rail: 0x818cf8, sun: 0xc084fc },
+      { name: "SECTOR 09 · NÚCLEO ESTELAR", sky: 0x30150c, fog: 0x51260f, rail: 0xfbbf24, sun: 0xfef08a },
+      { name: "SECTOR 10 · BORDE DEL UNIVERSO", sky: 0x090f28, fog: 0x171d48, rail: 0xe879f9, sun: 0x93c5fd }
     ];
 
     let ac = null, musicTimer = null, stepIdx = 0;
@@ -498,28 +518,26 @@
     }
     function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
 
-    function getTier(id) {
-      const val = save.medalProg[id] || 0;
-      const def = MEDAL_DEFS.find(m => m.id === id);
-      if (!def) return 0;
-      let t = 0; def.steps.forEach((s, i) => { if (val >= s) t = i + 1; });
-      return t;
-    }
-    function triggerMedalFly(def, tier) {
+    function triggerMedalFly(def) {
       const fly = document.getElementById("medalFly"), disc = document.getElementById("medalDisc");
-      disc.textContent = def.icon; disc.className = `medal-disc ${TIER_CLASSES[tier] || "tier-bronze"}`;
-      document.getElementById("medalLabel").textContent = `🏅 ${def.name.toUpperCase()} · ${TIER_NAMES[tier]}`;
+      disc.textContent = def.icon; disc.className = "medal-disc tier-gold";
+      document.getElementById("medalLabel").textContent = `MEDALLA · ${def.name.toUpperCase()}`;
       fly.classList.remove("active"); void fly.offsetWidth; fly.classList.add("active");
       playTone(587.33, 0.14, "triangle", 0.09, 880); setTimeout(() => playTone(880, 0.22, "sine", 0.09, 1174.66), 110);
     }
-    function addMedalProgress(id, amount, mode = "add") {
+    function recordMedalStat(metric, amount = 1, mode = "add") {
       if (save.mode === "practice") return;
-      const prev = getTier(id);
-      save.medalProg[id] = mode === "max" ? Math.max(save.medalProg[id] || 0, amount) : (save.medalProg[id] || 0) + amount;
-      const next = getTier(id);
-      if (next > 0 && !save.medals.includes(id)) save.medals.push(id);
-      persist(); renderMedals();
-      if (next > prev) { const def = MEDAL_DEFS.find(m => m.id === id); if (def) triggerMedalFly(def, next); }
+      const current = save.medalStats[metric] || 0;
+      save.medalStats[metric] = mode === "max" ? Math.max(current, amount) : current + amount;
+      const newlyUnlocked = MEDAL_DEFS.filter(def =>
+        def.metric === metric && save.medalStats[metric] >= def.target && !save.medals.includes(def.id)
+      );
+      newlyUnlocked.forEach(def => save.medals.push(def.id));
+      persist();
+      if (newlyUnlocked.length) {
+        renderMedals();
+        triggerMedalFly(newlyUnlocked[newlyUnlocked.length - 1]);
+      }
     }
 
     let nearTimeout = null;
@@ -576,11 +594,24 @@
     const playerGroup = new THREE.Group();
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.75, roughness: 0.2, emissive: 0x0e7490, emissiveIntensity: 0.3 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.4, roughness: 0.2, emissive: 0x22d3ee, emissiveIntensity: 0.7 });
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.55, 4.1), bodyMat); cabin.position.y = 1.05;
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.15, 0.9), trimMat); nose.position.set(0, 0.85, -2.2);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.34, 0.12), new THREE.MeshBasicMaterial({ color: 0xecfeff })); visor.position.set(0, 1.25, -2.62);
+    const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x082f49, metalness: 0.9, roughness: 0.12, emissive: 0x0e7490, emissiveIntensity: 0.8 });
+    const hull = new THREE.Mesh(new THREE.ConeGeometry(0.72, 4.2, 8), bodyMat);
+    hull.rotation.x = -Math.PI / 2; hull.position.set(0, 0.92, -0.15);
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.16, 1.35), bodyMat);
+    wings.position.set(0, 0.7, 0.18); wings.rotation.y = -0.08;
+    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 10), cockpitMat);
+    cockpit.scale.set(0.72, 0.55, 1.35); cockpit.position.set(0, 1.35, -0.35);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.85, 6), trimMat);
+    nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.96, -2.15);
+    const engineGeo = new THREE.CylinderGeometry(0.17, 0.28, 0.75, 10);
+    const leftEngine = new THREE.Mesh(engineGeo, trimMat), rightEngine = new THREE.Mesh(engineGeo, trimMat);
+    [leftEngine, rightEngine].forEach((engine, i) => {
+      engine.rotation.x = Math.PI / 2; engine.position.set(i ? 0.82 : -0.82, 0.57, 1.35);
+    });
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xecfeff }));
+    visor.position.set(0, 1.56, -0.78);
     const aura = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.95, 4.5), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0 })); aura.position.y = 1.05;
-    playerGroup.add(cabin, nose, visor, aura); scene.add(playerGroup);
+    playerGroup.add(hull, wings, cockpit, nose, visor, leftEngine, rightEngine, aura); scene.add(playerGroup);
 
     const empMesh = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
     empMesh.rotation.x = -Math.PI / 2; empMesh.position.y = 0.25; scene.add(empMesh);
@@ -627,6 +658,51 @@
       updateMissionUI();
     }
 
+    function makeConvoy(color, isBoss = false) {
+      const group = new THREE.Group();
+      const scale = isBoss ? 1.12 : 1;
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9 * scale, 2.25 * scale, 8.4 * scale),
+        new THREE.MeshStandardMaterial({ color, metalness: 0.72, roughness: 0.24, emissive: color, emissiveIntensity: isBoss ? 0.28 : 0.12 })
+      );
+      body.position.y = 1.35 * scale;
+      group.add(body);
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.35 * scale, 0.62 * scale, 0.16), new THREE.MeshStandardMaterial({ color: 0x082f49, metalness: 0.85, roughness: 0.12, emissive: 0x22d3ee, emissiveIntensity: 0.55 }));
+      windshield.position.set(0, 2.02 * scale, -3.15 * scale);
+      group.add(windshield);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.02 * scale, 0.13, 6.9 * scale), new THREE.MeshBasicMaterial({ color: isBoss ? 0xfb7185 : 0x67e8f9 }));
+      stripe.position.set(0, 0.85 * scale, 0);
+      group.add(stripe);
+      for (const side of [-1, 1]) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.12), new THREE.MeshBasicMaterial({ color: 0xfff7ad }));
+        lamp.position.set(side * 0.63 * scale, 0.8 * scale, -4.26 * scale);
+        group.add(lamp);
+      }
+      return group;
+    }
+
+    function makeObstacle(type) {
+      const group = new THREE.Group();
+      const frameMat = new THREE.MeshStandardMaterial({ color: type === "arch" ? 0x0891b2 : 0x9f1239, metalness: 0.65, roughness: 0.28, emissive: type === "arch" ? 0x22d3ee : 0xfb7185, emissiveIntensity: 0.42 });
+      if (type === "arch") {
+        const postGeo = new THREE.BoxGeometry(0.28, 3.15, 0.42);
+        const left = new THREE.Mesh(postGeo, frameMat), right = new THREE.Mesh(postGeo, frameMat);
+        left.position.set(-0.92, 1.58, 0); right.position.set(0.92, 1.58, 0);
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.32, 0.48), frameMat);
+        lintel.position.set(0, 3.02, 0);
+        const light = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.5), new THREE.MeshBasicMaterial({ color: 0xecfeff }));
+        light.position.set(0, 2.77, 0);
+        group.add(left, right, lintel, light);
+      } else {
+        const block = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.15, 0.9), frameMat);
+        block.position.y = 0.65;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 0.94), new THREE.MeshBasicMaterial({ color: 0xffe4e6 }));
+        stripe.position.set(0, 0.68, -0.02);
+        group.add(block, stripe);
+      }
+      return group;
+    }
+
     function spawnEntity() {
       const warmup = state.elapsed < 10;
       const isBoss = !warmup && state.score >= state.nextBossScore;
@@ -635,19 +711,19 @@
       let type = "orb", mesh;
 
       if (isBoss) {
-        type = "boss"; mesh = new THREE.Mesh(new THREE.BoxGeometry(2.35, 3.3, 8.5), new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.85, roughness: 0.25, emissive: 0xfb7185, emissiveIntensity: 0.45 }));
-        mesh.position.set(LANE_X[lane], 1.75, -110);
+        type = "boss"; mesh = makeConvoy(0x1c1917, true);
+        mesh.position.set(LANE_X[lane], 0, -110);
       } else if (warmup) {
         if (r < 0.72) { type = "orb"; mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.64, 1), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.75, metalness: 0.8 })); mesh.position.set(LANE_X[lane], 1.25, -110); }
         else if (r < 0.88) { type = "magnet"; mesh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.18, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.8 })); mesh.position.set(LANE_X[lane], 1.35, -110); }
-        else { type = "barrier"; mesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.15, 0.9), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0x9f1239, emissiveIntensity: 0.45 })); mesh.position.set(LANE_X[lane], 0.65, -110); }
+        else { type = "barrier"; mesh = makeObstacle(type); mesh.position.set(LANE_X[lane], 0, -110); }
       } else if (r < 0.28) {
         type = "train"; const col = state.stage % 2 ? 0x34d399 : 0xfb7185;
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.7, 9.5), new THREE.MeshStandardMaterial({ color: col, metalness: 0.65, roughness: 0.3 })); mesh.position.set(LANE_X[lane], 1.45, -110);
+        mesh = makeConvoy(col); mesh.position.set(LANE_X[lane], 0, -110);
       } else if (r < 0.58) {
         type = Math.random() < 0.55 ? "barrier" : "arch";
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.15, 0.9), new THREE.MeshStandardMaterial({ color: type === "barrier" ? 0xfb7185 : 0x22d3ee, emissive: type === "barrier" ? 0x9f1239 : 0x0891b2, emissiveIntensity: 0.45 }));
-        mesh.position.set(LANE_X[lane], type === "barrier" ? 0.65 : 2.55, -110);
+        mesh = makeObstacle(type);
+        mesh.position.set(LANE_X[lane], 0, -110);
       } else if (r < 0.9) {
         type = "orb"; mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.64, 1), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.75, metalness: 0.8 })); mesh.position.set(LANE_X[lane], 1.25, -110);
       } else {
@@ -670,12 +746,12 @@
         if (state.entities[i].type !== "orb" && state.entities[i].type !== "magnet") { scene.remove(state.entities[i].mesh); state.entities.splice(i, 1); cleared++; }
       }
       state.score += cleared * 95 * state.combo; state.smashed += cleared;
-      addMedalProgress("emp_use", 1); addMedalProgress("smash3", cleared); progressMission("smash", cleared);
+      recordMedalStat("emp", 1); recordMedalStat("obstacles", cleared); progressMission("smash", cleared);
     }
     function triggerSurge() {
       if (!state.running || state.surge < 100 || state.surgeActive > 0) return;
       state.surge = 0; state.surgeActive = 4.8; state.shake = 0.35; vibrate([60, 40, 90]);
-      addMedalProgress("overdrive", 1); playTone(440, 0.28, "sawtooth", 0.12, 1240);
+      recordMedalStat("surges", 1); playTone(440, 0.28, "sawtooth", 0.12, 1240);
     }
 
     let ptrStart = null;
@@ -704,6 +780,10 @@
     function finishRun(reason, sprintDone = false) {
       state.running = false; state.shake = 0.6; vibrate(sprintDone ? [60, 40, 80] : [160, 70, 220]);
       const finalScore = Math.floor(state.score);
+      if (save.mode !== "practice") {
+        recordMedalStat("score", finalScore, "max");
+        recordMedalStat("runs", 1);
+      }
       const earned = save.mode === "practice" ? 0 : Math.floor(finalScore / 30) + state.smashed * 15 + state.nearCount * 12;
       save.coins += earned;
       if (save.mode === "sprint") save.bestSprint = Math.max(save.bestSprint, finalScore);
@@ -745,15 +825,16 @@
       }));
     }
     function renderMedals() {
-      const tiers = MEDAL_DEFS.map(m => getTier(m.id));
-      document.getElementById("medalCount").textContent = `${tiers.reduce((a, b) => a + b, 0)}/${MEDAL_DEFS.length * 3}`;
+      const unlocked = save.medals.filter(id => MEDAL_DEFS.some(def => def.id === id)).length;
+      document.getElementById("medalCount").textContent = `${unlocked}/${MEDAL_DEFS.length}`;
       const grid = document.getElementById("medalsGrid");
-      grid.innerHTML = MEDAL_DEFS.map((m, idx) => {
-        const t = tiers[idx];
-        return `<div class="box-item ${t > 0 ? "unlocked" : "locked"}" data-medal="${m.id}"><div class="box-title">${m.icon} ${m.name} · ${TIER_NAMES[t]}</div><div class="box-desc">${m.desc} (${save.medalProg[m.id] || 0}/${m.steps[Math.min(2, t)]})</div></div>`;
+      grid.innerHTML = MEDAL_DEFS.map(def => {
+        const earned = save.medals.includes(def.id);
+        const progress = Math.min(def.target, save.medalStats[def.metric] || 0);
+        return `<div class="box-item medal-item ${earned ? "unlocked" : "locked"}" data-medal="${def.id}"><div class="box-title">${def.icon} ${def.name}</div><div class="box-desc">${earned ? "CONSEGUIDA" : `${def.desc} · ${progress}/${def.target}`}</div></div>`;
       }).join("");
       grid.querySelectorAll(".box-item.unlocked").forEach(el => el.addEventListener("click", () => {
-        const def = MEDAL_DEFS.find(x => x.id === el.dataset.medal); if (def) triggerMedalFly(def, getTier(def.id));
+        const def = MEDAL_DEFS.find(x => x.id === el.dataset.medal); if (def) triggerMedalFly(def);
       }));
     }
     function syncModes() {
@@ -813,9 +894,8 @@
         if (newStage > state.stage) {
           state.stage = newStage; applyStage3D(state.stage);
           const b = document.getElementById("stageBanner"); b.textContent = STAGES[state.stage % STAGES.length].name; b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1800);
-          addMedalProgress("stage3", state.stage + 1, "max");
+          recordMedalStat("stages", state.stage + 1, "max");
         }
-        addMedalProgress("first_run", Math.floor(state.score), "max");
 
         const tx = LANE_X[state.lane];
         playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 18);
@@ -846,7 +926,7 @@
           if (dz < e.len * 0.5 + 1.85 && dx < 1.45) {
             if (e.type === "orb") {
               state.score += 80 * state.combo; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 3.6;
-              addMedalProgress("combo5", state.combo, "max"); progressMission("xm", 1); state.surge = Math.min(100, state.surge + 24);
+              recordMedalStat("combo", state.combo, "max"); recordMedalStat("pickups", 1); progressMission("xm", 1); state.surge = Math.min(100, state.surge + 24);
               playTone(780, 0.1, "sine", 0.1, 1280); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
             }
             if (e.type === "magnet") {
@@ -857,8 +937,8 @@
               if (e.type === "boss" && state.surgeActive <= 0 && save.mode !== "practice") { finishRun("El Guardia bloqueó tu dash."); break; }
               state.shake = 0.25; state.score += (e.type === "boss" ? 500 : 140) * state.combo;
               if (save.mode === "sprint") state.timeLeft = Math.min(60, state.timeLeft + (e.type === "boss" ? 6 : 2));
-              state.smashed++; addMedalProgress("smash3", 1); progressMission("smash", 1);
-              if (e.type === "boss") addMedalProgress("boss_hit", 1);
+              state.smashed++; recordMedalStat("obstacles", 1); progressMission("smash", 1);
+              if (e.type === "boss") recordMedalStat("bosses", 1);
               playTone(160, 0.16, "square", 0.12, 540); scene.remove(e.mesh); state.entities.splice(i, 1); continue;
             }
             const okJump = e.type === "barrier" && state.y > 1.25, okSlide = e.type === "arch" && sliding;
@@ -867,7 +947,7 @@
             e.nearDone = true; state.nearCount++; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 3.8;
             state.score += 110 * state.combo; state.surge = Math.min(100, state.surge + 18); state.empCharge = Math.min(100, state.empCharge + 22);
             showNearPop(`NEAR MISS +${110 * state.combo}`); playTone(920, 0.08, "sine", 0.09, 1420);
-            addMedalProgress("near3", 1); progressMission("near", 1);
+            recordMedalStat("nearMisses", 1); progressMission("near", 1);
           }
           if (e.mesh.position.z > 16) { scene.remove(e.mesh); state.entities.splice(i, 1); }
         }
