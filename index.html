@@ -564,22 +564,38 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(ctxA.destination); o.start(t); o.stop(t + dur + 0.02);
     }
-    function startMusicLoop() {
-      if (musicTimer) clearInterval(musicTimer);
-      musicTimer = setInterval(() => {
-        if (save.music === "off") return;
+    function musicStepMs() {
+      if (!state.running) return 215;
+      const stageBoost = Math.min(state.stage, 9) * 5.5;
+      const surgeBoost = state.surgeActive > 0 ? 8 : 0;
+      return Math.max(152, 210 - stageBoost - surgeBoost);
+    }
+    function scheduleMusicStep() {
+      const stepMs = musicStepMs();
+      musicTimer = setTimeout(() => {
+        if (save.music === "off") { musicTimer = null; return; }
         const idx = stepIdx % 16, bar = Math.floor(stepIdx / 16) % 4;
         const chords = save.music === "synth" ? CHORDS_SYNTH : CHORDS_XM;
         const motif = save.music === "synth" ? MOTIF_SYNTH : MOTIF_XM;
         const bass = save.music === "synth" ? BASS_SYNTH : BASS_XM;
-        const intensity = state.running && state.surgeActive > 0 ? 1.08 : 1;
-        if (idx === 0) chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), 3.35, 0.007 * intensity));
-        if (idx === 0 || idx === 8) playTone(bass[bar], 0.38, "sine", 0.014 * intensity);
-        if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], 0.3, "sine", 0.012 * intensity);
-        if (idx % 4 === 2 && state.running) playTone(1318.5, 0.035, "sine", 0.0035);
+        const stageIntensity = state.running ? Math.min(state.stage, 9) * 0.035 : 0;
+        const intensity = 0.9 + stageIntensity + (state.surgeActive > 0 ? 0.12 : 0);
+        const noteDuration = Math.min(0.3, stepMs / 1000 * 1.8);
+        if (idx === 0) chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), stepMs * 0.015, 0.007 * intensity));
+        if (idx % 4 === 0) playTone(bass[bar], noteDuration, "sine", 0.019 * intensity, 58);
+        if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], noteDuration, "triangle", 0.014 * intensity);
+        if (idx % 4 === 2 && state.running) {
+          playTone(1318.5, 0.035, "sine", 0.0035 * intensity);
+          if (state.stage >= 3) playTone(motif[(idx / 2 + bar) % motif.length] * 2, noteDuration * 0.7, "sine", 0.006 * intensity);
+        }
         stepIdx++;
-      }, 215);
+        scheduleMusicStep();
+      }, stepMs);
+    }
+    function startMusicLoop() {
+      if (musicTimer) clearTimeout(musicTimer);
       stepIdx = 0;
+      if (save.music !== "off") scheduleMusicStep();
     }
     function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} }
 
@@ -691,41 +707,111 @@
     }
 
     const playerGroup = new THREE.Group();
-    const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xb9c6d2, metalness: 0.94, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x334155, emissiveIntensity: 0.06 });
+    const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xb9c6d2, metalness: 0.94, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x334155, emissiveIntensity: 0.06, side: THREE.DoubleSide });
     const trimMat = new THREE.MeshPhysicalMaterial({ color: 0x67e8f9, metalness: 0.7, roughness: 0.16, clearcoat: 1, emissive: 0x0891b2, emissiveIntensity: 0.55, side: THREE.DoubleSide });
-    const darkMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x293746, metalness: 0.9, roughness: 0.23, clearcoat: 0.8 });
-    const cockpitMat = new THREE.MeshPhysicalMaterial({ color: 0x071c32, metalness: 0.68, roughness: 0.1, clearcoat: 1, emissive: 0x0e7490, emissiveIntensity: 0.7 });
-    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.64, 3.15, 14), bodyMat);
-    fuselage.rotation.x = -Math.PI / 2; fuselage.position.set(0, 0.95, 0.15);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.43, 1.35, 14), bodyMat);
-    nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.95, -2.1);
+    const darkMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x182a3d, metalness: 0.92, roughness: 0.2, clearcoat: 0.9 });
+    const panelMat = new THREE.MeshPhysicalMaterial({ color: 0x244c73, metalness: 0.88, roughness: 0.19, clearcoat: 1, side: THREE.DoubleSide });
+    const cockpitMat = new THREE.MeshPhysicalMaterial({ color: 0x071c32, metalness: 0.72, roughness: 0.08, clearcoat: 1, emissive: 0x0e7490, emissiveIntensity: 0.55 });
+    const hullSections = [
+      { z: -3.35, w: 0.035, bottom: 0.82, top: 0.92 },
+      { z: -2.35, w: 0.29, bottom: 0.7, top: 1.15 },
+      { z: -0.85, w: 0.62, bottom: 0.62, top: 1.35 },
+      { z: 0.85, w: 0.76, bottom: 0.65, top: 1.33 },
+      { z: 2.05, w: 0.55, bottom: 0.72, top: 1.16 },
+      { z: 2.55, w: 0.12, bottom: 0.8, top: 0.98 }
+    ];
+    const hullVertices = [], hullIndices = [];
+    hullSections.forEach(section => hullVertices.push(
+      -section.w, section.bottom, section.z, section.w, section.bottom, section.z,
+      section.w, section.top, section.z, -section.w, section.top, section.z
+    ));
+    const noseCap = hullVertices.length / 3;
+    hullVertices.push(0, (hullSections[0].bottom + hullSections[0].top) / 2, hullSections[0].z);
+    const tailCap = hullVertices.length / 3;
+    const lastSection = hullSections.length - 1;
+    hullVertices.push(0, (hullSections[lastSection].bottom + hullSections[lastSection].top) / 2, hullSections[lastSection].z);
+    for (let section = 0; section < hullSections.length - 1; section++) {
+      for (let edge = 0; edge < 4; edge++) {
+        const a = section * 4 + edge, b = section * 4 + (edge + 1) % 4;
+        const c = (section + 1) * 4 + (edge + 1) % 4, d = (section + 1) * 4 + edge;
+        hullIndices.push(a, b, c, a, c, d);
+      }
+    }
+    for (let edge = 0; edge < 4; edge++) {
+      hullIndices.push(noseCap, (edge + 1) % 4, edge);
+      hullIndices.push(tailCap, lastSection * 4 + edge, lastSection * 4 + (edge + 1) % 4);
+    }
+    const hullGeometry = new THREE.BufferGeometry();
+    hullGeometry.setAttribute("position", new THREE.Float32BufferAttribute(hullVertices, 3));
+    hullGeometry.setIndex(hullIndices); hullGeometry.computeVertexNormals();
+    const fuselage = new THREE.Mesh(hullGeometry, bodyMat);
+
     const wingShape = new THREE.Shape();
-    wingShape.moveTo(0, -0.62); wingShape.lineTo(2.15, 0.48); wingShape.lineTo(2.1, 0.95);
-    wingShape.lineTo(0.62, 0.66); wingShape.lineTo(0.05, 1.02); wingShape.closePath();
+    wingShape.moveTo(0.42, 1.45); wingShape.lineTo(2.35, 0.12); wingShape.lineTo(2.68, -1.22);
+    wingShape.lineTo(2.34, -1.48); wingShape.lineTo(0.55, -2.05); wingShape.lineTo(0.3, -1.08); wingShape.closePath();
     const wingGeo = new THREE.ShapeGeometry(wingShape);
-    const wingLeft = new THREE.Mesh(wingGeo, trimMat), wingRight = new THREE.Mesh(wingGeo, trimMat);
-    wingLeft.rotation.x = -Math.PI / 2; wingRight.rotation.x = -Math.PI / 2;
-    wingLeft.position.set(-0.15, 0.7, 0.35); wingRight.position.set(0.15, 0.7, 0.35); wingRight.scale.x = -1;
-    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 12), cockpitMat);
-    cockpit.scale.set(0.72, 0.48, 1.45); cockpit.position.set(0, 1.42, -0.52);
-    const canopyRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.055, 8, 24), trimMat);
-    canopyRim.position.set(0, 1.47, -0.68); canopyRim.scale.set(1, 0.7, 1);
-    const engineGeo = new THREE.CylinderGeometry(0.21, 0.36, 0.82, 12);
+    const wingLeft = new THREE.Mesh(wingGeo, bodyMat), wingRight = new THREE.Mesh(wingGeo, bodyMat);
+    [wingLeft, wingRight].forEach((wing, i) => {
+      wing.rotation.x = -Math.PI / 2; wing.position.y = 0.78;
+      if (i === 0) wing.scale.x = -1;
+    });
+    const wingPanelShape = new THREE.Shape();
+    wingPanelShape.moveTo(0.62, 0.9); wingPanelShape.lineTo(2.2, -0.2); wingPanelShape.lineTo(2.4, -1.03);
+    wingPanelShape.lineTo(0.74, -1.62); wingPanelShape.closePath();
+    const wingPanelGeo = new THREE.ShapeGeometry(wingPanelShape);
+    const wingPanelLeft = new THREE.Mesh(wingPanelGeo, panelMat), wingPanelRight = new THREE.Mesh(wingPanelGeo, panelMat);
+    [wingPanelLeft, wingPanelRight].forEach((panel, i) => {
+      panel.rotation.x = -Math.PI / 2; panel.position.y = 0.795;
+      if (i === 0) panel.scale.x = -1;
+    });
+    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.49, 20, 14), cockpitMat);
+    cockpit.scale.set(0.7, 0.38, 1.28); cockpit.position.set(0, 1.38, -1.02);
+    const canopyRim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 8, 28), trimMat);
+    canopyRim.rotation.x = Math.PI / 2; canopyRim.scale.set(1, 1.3, 1);
+    canopyRim.position.set(0, 1.38, -1.02);
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.035, 2.05), panelMat);
+    spine.position.set(0, 1.37, 0.48);
+    const spineHighlight = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.02, 2.15), trimMat);
+    spineHighlight.position.set(0, 1.395, 0.47);
+    const engineGeo = new THREE.CylinderGeometry(0.23, 0.32, 1.95, 10);
     const engineLeft = new THREE.Mesh(engineGeo, darkMetalMat), engineRight = new THREE.Mesh(engineGeo, darkMetalMat);
     [engineLeft, engineRight].forEach((engine, i) => {
-      engine.rotation.x = Math.PI / 2; engine.position.set(i ? 0.72 : -0.72, 0.6, 1.65);
+      engine.rotation.x = Math.PI / 2; engine.position.set(i ? 1.02 : -1.02, 0.98, 0.12);
+    });
+    const intakes = [];
+    for (const side of [-1, 1]) {
+      const intake = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.24, 0.08), cockpitMat);
+      intake.position.set(side * 1.02, 1.08, -0.92); intakes.push(intake);
+      for (let slat = -1; slat <= 1; slat++) {
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.19, 0.035), trimMat);
+        grille.position.set(side * 1.02 + slat * 0.1, 1.08, -0.97); intakes.push(grille);
+      }
+    }
+    const nozzleGeo = new THREE.CylinderGeometry(0.3, 0.23, 0.48, 10);
+    const nozzles = [-1, 1].map(side => {
+      const nozzle = new THREE.Mesh(nozzleGeo, darkMetalMat);
+      nozzle.rotation.x = Math.PI / 2; nozzle.position.set(side * 1.02, 0.98, 1.2);
+      return nozzle;
+    });
+    const nozzleRings = [-1, 1].map(side => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.045, 8, 18), trimMat);
+      ring.position.set(side * 1.02, 0.98, 1.45);
+      return ring;
     });
     const flameMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.78 });
-    const flameLeft = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.95, 10), flameMat);
+    const flameLeft = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.92, 10), flameMat);
     const flameRight = flameLeft.clone();
     [flameLeft, flameRight].forEach((flame, i) => {
-      flame.rotation.x = Math.PI / 2; flame.position.set(i ? 0.72 : -0.72, 0.6, 2.25);
+      flame.rotation.x = Math.PI / 2; flame.position.set(i ? 1.02 : -1.02, 0.98, 1.94);
     });
-    const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 1.05), trimMat);
-    dorsalFin.position.set(0, 1.25, 1.05); dorsalFin.rotation.x = -0.15;
+    const dorsalFins = [-1, 1].map(side => {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.48, 0.92), panelMat);
+      fin.position.set(side * 0.58, 1.36, 1.17); fin.rotation.z = side * -0.18;
+      return fin;
+    });
     const aura = new THREE.Mesh(new THREE.SphereGeometry(2.4, 18, 12), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0 }));
     aura.scale.set(0.95, 0.55, 1.15); aura.position.y = 0.95;
-    playerGroup.add(fuselage, nose, wingLeft, wingRight, cockpit, canopyRim, engineLeft, engineRight, flameLeft, flameRight, dorsalFin, aura);
+    playerGroup.add(fuselage, wingLeft, wingRight, wingPanelLeft, wingPanelRight, cockpit, canopyRim, spine, spineHighlight, engineLeft, engineRight, ...intakes, ...nozzles, ...nozzleRings, flameLeft, flameRight, ...dorsalFins, aura);
     scene.add(playerGroup);
     const engineLight = new THREE.PointLight(0x22d3ee, 2.1, 9);
     scene.add(engineLight);
