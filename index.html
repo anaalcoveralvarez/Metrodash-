@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>METRO DASH 3D // XM Scanner v4.1</title>
+  <title>METRO DASH 3D // XM Scanner v5.1</title>
   <style>
     :root {
       --ink: #07111a;
@@ -102,16 +102,23 @@
       z-index: 5;
     }
     .mission-chip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 10px;
       background: rgba(7, 17, 26, 0.72);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(103, 232, 249, 0.22);
       color: var(--paper);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 10.5px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      width: min(100%, 420px);
       font-weight: 800;
       letter-spacing: 0.04em;
     }
+    .mission-title { font-size: 10px; color: var(--gold); }
+    .mission-desc { grid-column: 1; font-size: 9px; line-height: 1.25; color: rgba(236, 254, 255, 0.84); }
+    .mission-clock { grid-column: 2; grid-row: 1 / span 2; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--xm); }
 
     .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
     .hud-btns { display: flex; gap: 5px; }
@@ -157,16 +164,21 @@
       z-index: 8;
     }
     .stage-banner {
-      top: 116px;
+      top: 146px;
       background: rgba(7, 17, 26, 0.85);
       border: 1px solid var(--line);
       color: var(--xm);
-      padding: 7px 16px;
-      font-size: 11.5px;
+      max-width: calc(100% - 24px);
+      padding: 8px 14px;
+      text-align: center;
+      white-space: normal;
+      font-size: 10px;
       letter-spacing: 0.11em;
     }
+    .stage-banner strong, .stage-banner span { display: block; }
+    .stage-banner span { margin-top: 3px; font-size: 9px; line-height: 1.35; letter-spacing: 0.02em; color: var(--paper); }
     .near-pop {
-      top: 152px;
+      top: 208px;
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.95), rgba(52, 211, 153, 0.95));
       color: var(--ink);
       padding: 6px 14px;
@@ -177,8 +189,8 @@
 
     .medal-fly {
       position: absolute;
-      top: 112px;
-      left: 50%;
+      bottom: 78px;
+      right: 10px;
       display: flex;
       align-items: center;
       gap: 9px;
@@ -191,7 +203,7 @@
       pointer-events: none;
       z-index: 8;
       opacity: 0;
-      transform: translate(-50%, -8px);
+      transform: translateY(8px);
     }
     .medal-fly.active { animation: medalToast 2.8s ease forwards; }
     .medal-disc {
@@ -220,9 +232,9 @@
     }
 
     @keyframes medalToast {
-      0%   { opacity: 0; transform: translate(-50%, -8px); }
-      10%, 82% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, -4px); }
+      0%   { opacity: 0; transform: translateY(8px); }
+      10%, 82% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(4px); }
     }
 
     .touch-bar {
@@ -332,6 +344,26 @@
     .box-title { font-size: 11.5px; font-weight: 900; color: var(--gold); }
     .box-desc { font-size: 10px; color: rgba(236,254,255,0.78); margin-top: 2px; }
     .medal-item { min-height: 62px; }
+    .medal-item { cursor: pointer; }
+
+    #medalDetail { z-index: 30; }
+    .medal-detail-card { max-width: 340px; position: relative; padding: 24px; }
+    .detail-close {
+      position: absolute; top: 10px; right: 12px; border: 1px solid var(--line);
+      border-radius: 50%; width: 32px; height: 32px; color: var(--paper);
+      background: rgba(255,255,255,0.08); font-size: 18px; cursor: pointer;
+    }
+    .detail-disc {
+      width: 76px; height: 76px; margin: 6px auto 14px; display: grid; place-items: center;
+      border-radius: 50%; font-size: 36px; border: 2px solid var(--xm);
+      background: radial-gradient(circle at 30% 25%, #f8fafc, #94a3b8 48%, #334155 88%);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.32);
+    }
+    .medal-detail-card h2 { margin: 0 0 8px; font-size: 20px; color: var(--gold); }
+    .medal-detail-card p { margin-bottom: 14px; }
+    .medal-progress-track { height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.12); }
+    .medal-progress-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--xm), var(--gold)); }
+    .medal-status { margin-top: 9px; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: var(--enlightened); }
     .shop-btn {
       margin-top: 6px; width: 100%; border: none; border-radius: 8px; padding: 5px;
       font-size: 10px; font-weight: 900; cursor: pointer; background: var(--xm); color: var(--ink);
@@ -370,8 +402,14 @@
       </div>
     </div>
 
-    <div class="mission-bar"><div class="mission-chip" id="missionChip">MISIÓN: RECOGE 10 XM (0/10)</div></div>
-    <div class="stage-banner" id="stageBanner">SECTOR 01 · PORTAL ÁMBAR</div>
+    <div class="mission-bar">
+      <div class="mission-chip" id="missionChip">
+        <span class="mission-title" id="missionTitle">SECTOR 1 · MISIÓN: RECOGE XM</span>
+        <span class="mission-desc" id="missionDesc">Activa el portal y reúne XM.</span>
+        <span class="mission-clock" id="missionClock">00:45</span>
+      </div>
+    </div>
+    <div class="stage-banner" id="stageBanner"><strong id="stageBannerTitle">SECTOR 01 · PORTAL ÁMBAR</strong><span id="stageBannerBrief">Recupera la señal del portal.</span></div>
     <div class="near-pop" id="nearPop">NEAR MISS +110</div>
 
     <div class="medal-fly" id="medalFly">
@@ -406,7 +444,7 @@
 
         <div id="view-play">
           <p style="font-size:11.5px; margin-bottom:12px;">
-            <b>Desliza</b> o botones · <b>Arriba/W</b> saltar · <b>Abajo/S</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive · En <b>Práctica</b> no hay choque mortal.
+            <b>Desliza</b> o botones · <b>Arriba/W</b> saltar · <b>Abajo/S</b> deslizar · <b>E</b> EMP · <b>Shift</b> Overdrive. Cada sector incluye briefing y objetivo cronometrado; en <b>Práctica</b> no hay choque mortal.
           </p>
         </div>
         <div id="view-shop" style="display:none;"><div class="grid-2" id="shopGrid"></div></div>
@@ -415,13 +453,24 @@
         <button class="play-btn" id="playBtn">ACTIVAR ESCÁNER</button>
       </div>
     </div>
+
+    <div class="overlay" id="medalDetail" role="dialog" aria-modal="true" aria-labelledby="medalDetailTitle">
+      <div class="card medal-detail-card">
+        <button class="detail-close" id="medalDetailClose" aria-label="Cerrar detalle">×</button>
+        <div class="detail-disc" id="medalDetailIcon">🏅</div>
+        <h2 id="medalDetailTitle">Medalla</h2>
+        <p id="medalDetailDesc"></p>
+        <div class="medal-progress-track"><i id="medalDetailProgress"></i></div>
+        <div class="medal-status" id="medalDetailStatus"></div>
+      </div>
+    </div>
   </div>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
     const SAVE_KEY = "metro_dash_xm_v4_save";
     const SKINS = [
-      { id: "xm",      name: "XM Cian",        price: 0,   body: 0x0891b2, trim: 0x22d3ee, emissive: 0x0e7490 },
+      { id: "xm",      name: "Argéntea XM",    price: 0,   body: 0xb9c6d2, trim: 0x67e8f9, emissive: 0x334155 },
       { id: "enl",     name: "Iluminado",      price: 100, body: 0x059669, trim: 0x34d399, emissive: 0x047857 },
       { id: "res",     name: "Resistencia",    price: 200, body: 0xe11d48, trim: 0xfb7185, emissive: 0x9f1239 },
       { id: "anomaly", name: "Anomalía Solar", price: 320, body: 0xd97706, trim: 0xfde047, emissive: 0xb45309 },
@@ -470,16 +519,16 @@
     const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
     const STAGES = [
-      { name: "SECTOR 01 · PORTAL ÁMBAR", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44 },
-      { name: "SECTOR 02 · CAMPO ESMERALDA", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7 },
-      { name: "SECTOR 03 · FORJA DE COBRE", sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c },
-      { name: "SECTOR 04 · AURORA VIOLETA", sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047 },
-      { name: "SECTOR 05 · ANOMALÍA ROJA", sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18 },
-      { name: "SECTOR 06 · OCÉANO DE NEÓN", sky: 0x082638, fog: 0x104257, rail: 0x38bdf8, sun: 0x67e8f9 },
-      { name: "SECTOR 07 · CINTURÓN DE HIELO", sky: 0x152338, fog: 0x243c59, rail: 0xa5f3fc, sun: 0xc4b5fd },
-      { name: "SECTOR 08 · CIUDAD FANTASMA", sky: 0x161b2e, fog: 0x282e49, rail: 0x818cf8, sun: 0xc084fc },
-      { name: "SECTOR 09 · NÚCLEO ESTELAR", sky: 0x30150c, fog: 0x51260f, rail: 0xfbbf24, sun: 0xfef08a },
-      { name: "SECTOR 10 · BORDE DEL UNIVERSO", sky: 0x090f28, fog: 0x171d48, rail: 0xe879f9, sun: 0x93c5fd }
+      { name: "SECTOR 01 · PORTAL ÁMBAR", brief: "Un portal inestable vuelve a emitir XM. Reúne energía antes de que se cierre.", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44, mission: { type: "xm", label: "RECOGE 6 XM", target: 6, reward: 60, seconds: 45 } },
+      { name: "SECTOR 02 · CAMPO ESMERALDA", brief: "Los enlaces verdes dibujan un campo sobre la ciudad. Cruza junto a los convoyes.", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7, mission: { type: "near", label: "HAZ 2 NEAR MISS", target: 2, reward: 75, seconds: 50 } },
+      { name: "SECTOR 03 · FORJA DE COBRE", brief: "Drones de seguridad protegen la forja. Abre paso con el pulso EMP.", sky: 0x29130b, fog: 0x421e12, rail: 0xfde047, sun: 0xfb923c, mission: { type: "smash", label: "ROMPE 2 OBSTÁCULOS", target: 2, reward: 80, seconds: 50 } },
+      { name: "SECTOR 04 · AURORA VIOLETA", brief: "La aurora distorsiona el escáner. Sigue los fragmentos XM entre las torres.", sky: 0x2b123a, fog: 0x471c57, rail: 0xf472b6, sun: 0xfde047, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 90, seconds: 55 } },
+      { name: "SECTOR 05 · ANOMALÍA ROJA", brief: "Una anomalía ha desviado los trenes. Esquiva el tráfico sin perder el combo.", sky: 0x2c0b16, fog: 0x4a1224, rail: 0xfb7185, sun: 0xff7a18, mission: { type: "near", label: "HAZ 3 NEAR MISS", target: 3, reward: 100, seconds: 55 } },
+      { name: "SECTOR 06 · OCÉANO DE NEÓN", brief: "El corredor se abre sobre un mar de datos. Mantén la ruta y reúne XM.", sky: 0x082638, fog: 0x104257, rail: 0x38bdf8, sun: 0x67e8f9, mission: { type: "xm", label: "RECOGE 8 XM", target: 8, reward: 110, seconds: 55 } },
+      { name: "SECTOR 07 · CINTURÓN DE HIELO", brief: "El hielo cubre las balizas. Usa el impulso para romper los bloqueos.", sky: 0x152338, fog: 0x243c59, rail: 0xa5f3fc, sun: 0xc4b5fd, mission: { type: "smash", label: "ROMPE 3 OBSTÁCULOS", target: 3, reward: 120, seconds: 55 } },
+      { name: "SECTOR 08 · CIUDAD FANTASMA", brief: "Los portales apagados aún responden al escáner. Recupera su energía.", sky: 0x161b2e, fog: 0x282e49, rail: 0x818cf8, sun: 0xc084fc, mission: { type: "xm", label: "RECOGE 10 XM", target: 10, reward: 130, seconds: 60 } },
+      { name: "SECTOR 09 · NÚCLEO ESTELAR", brief: "El núcleo está custodiado por guardianes. Busca huecos para pasar ileso.", sky: 0x30150c, fog: 0x51260f, rail: 0xfbbf24, sun: 0xfef08a, mission: { type: "near", label: "HAZ 3 NEAR MISS", target: 3, reward: 140, seconds: 60 } },
+      { name: "SECTOR 10 · BORDE DEL UNIVERSO", brief: "Último enlace: estabiliza el campo y lleva la señal al límite.", sky: 0x090f28, fog: 0x171d48, rail: 0xe879f9, sun: 0x93c5fd, mission: { type: "xm", label: "RECOGE 10 XM", target: 10, reward: 160, seconds: 60 } }
     ];
 
     let ac = null, musicTimer = null, stepIdx = 0;
@@ -558,14 +607,30 @@
 
     scene.add(new THREE.HemisphereLight(0xfff7ed, 0x1c1917, 0.95));
     const dirLight = new THREE.DirectionalLight(0xffedd5, 2.1); dirLight.position.set(12, 24, 10); scene.add(dirLight);
+    const fillLight = new THREE.DirectionalLight(0xa5d8ff, 1.15); fillLight.position.set(-8, 9, 5); scene.add(fillLight);
     const rimLight = new THREE.PointLight(0x22d3ee, 3.6, 26); scene.add(rimLight);
 
-    const LANE_X = [-2.6, 0, 2.6];
-    const ground = new THREE.Mesh(new THREE.BoxGeometry(18, 0.6, 220), new THREE.MeshStandardMaterial({ color: 0x18151c, roughness: 0.6, metalness: 0.3 }));
-    ground.position.set(0, -0.3, -85); scene.add(ground);
-
-    const railMat = new THREE.MeshStandardMaterial({ color: STAGES[0].rail, metalness: 0.85, roughness: 0.2, emissive: STAGES[0].rail, emissiveIntensity: 0.32 });
-    LANE_X.forEach(lx => [-0.55, 0.55].forEach(off => { const r = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 220), railMat); r.position.set(lx + off, 0.08, -85); scene.add(r); }));
+    const LANE_X = [-3.2, 0, 3.2];
+    const TRACK_WRAP = 288;
+    const trackCenterAt = z => 2.8 * Math.sin(z * Math.PI * 2 / 144) + 0.72 * Math.sin(z * Math.PI * 2 / 72 + 0.45);
+    const trackHeadingAt = z => Math.atan((trackCenterAt(z + 1) - trackCenterAt(z - 1)) / 2);
+    const railMat = new THREE.MeshStandardMaterial({ color: STAGES[0].rail, metalness: 0.84, roughness: 0.18, emissive: STAGES[0].rail, emissiveIntensity: 0.55 });
+    const trackSegments = [];
+    const trackBedMat = new THREE.MeshStandardMaterial({ color: 0x111923, roughness: 0.44, metalness: 0.62 });
+    const trackStripeMat = new THREE.MeshStandardMaterial({ color: 0x46515d, roughness: 0.48, metalness: 0.55 });
+    for (let i = 0; i < 48; i++) {
+      const segment = new THREE.Group();
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(18.2, 0.6, 6.2), trackBedMat);
+      bed.position.y = -0.3; segment.add(bed);
+      const sleeper = new THREE.Mesh(new THREE.BoxGeometry(17.4, 0.1, 0.32), trackStripeMat);
+      sleeper.position.set(0, 0.035, 2.45); segment.add(sleeper);
+      [-4.8, -1.6, 1.6, 4.8].forEach(x => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 6.15), railMat);
+        rail.position.set(x, 0.08, 0); segment.add(rail);
+      });
+      segment.position.z = 12 - i * 6;
+      scene.add(segment); trackSegments.push(segment);
+    }
 
     const xmRings = [];
     for (let i = 0; i < 4; i++) {
@@ -573,45 +638,81 @@
       ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.14, -2); scene.add(ring); xmRings.push(ring);
     }
 
-    const sleepers = [], sleeperGeo = new THREE.BoxGeometry(9.6, 0.12, 0.55), sleeperMat = new THREE.MeshStandardMaterial({ color: 0x2b262d, roughness: 0.88 });
-    for (let i = 0; i < 48; i++) { const s = new THREE.Mesh(sleeperGeo, sleeperMat); s.position.set(0, -0.02, -i * 4.2 + 8); scene.add(s); sleepers.push(s); }
-
-    const arches = [], archMat = new THREE.MeshStandardMaterial({ color: 0x24202e, metalness: 0.65, roughness: 0.38 });
-    for (let i = 0; i < 7; i++) {
+    const arches = [], portalMats = [], archMat = new THREE.MeshStandardMaterial({ color: 0x24202e, metalness: 0.72, roughness: 0.3, emissive: 0x0b1220, emissiveIntensity: 0.25 });
+    for (let i = 0; i < 10; i++) {
       const g = new THREE.Group();
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 0.65), archMat); l.position.set(-7.6, 5.2, 0);
-      const r = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 0.65), archMat); r.position.set(7.6, 5.2, 0);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(18, 0.7, 0.8), archMat); b.position.set(0, 10.6, 0);
-      g.add(l, r, b); g.position.set(0, 0, -i * 28 - 10); scene.add(g); arches.push(g);
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.8, 10.5, 0.9), archMat); l.position.set(-10, 5.05, 0);
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.8, 10.5, 0.9), archMat); r.position.set(10, 5.05, 0);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(21.5, 0.72, 0.94), archMat); b.position.set(0, 10.25, 0);
+      const portalMat = new THREE.MeshBasicMaterial({ color: STAGES[0].rail, transparent: true, opacity: 0.46, side: THREE.DoubleSide });
+      [5.1, 5.35].forEach((radius, ringIdx) => {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + 0.12, 72), portalMat);
+        ring.position.set(0, 5.1, ringIdx * 0.18);
+        g.add(ring); portalMats.push(portalMat);
+      });
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 1), new THREE.MeshStandardMaterial({ color: 0xffe7a3, emissive: 0xff9e44, emissiveIntensity: 1.3, metalness: 0.7 }));
+      beacon.position.set(0, 9.65, 0); g.add(l, r, b, beacon);
+      g.position.z = -i * 28.8 - 10;
+      scene.add(g); arches.push(g);
     }
 
-    const towers = [], towerMat = new THREE.MeshStandardMaterial({ color: 0x1a1524, roughness: 0.5, metalness: 0.4 });
-    for (let i = 0; i < 26; i++) {
-      const h = 14 + (i * 7) % 28, m = new THREE.Mesh(new THREE.BoxGeometry(5.5 + (i % 3) * 2, h, 6.5), towerMat);
-      m.position.set((i % 2 === 0 ? -1 : 1) * (12.5 + (i % 2) * 3.5), h / 2 - 1, -i * 8.5); scene.add(m); towers.push(m);
+    const towers = [], towerMat = new THREE.MeshStandardMaterial({ color: 0x1a2534, roughness: 0.38, metalness: 0.58 });
+    const towerLightMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    for (let i = 0; i < 24; i++) {
+      const h = 14 + (i * 7) % 28;
+      const tower = new THREE.Group();
+      const width = 5.5 + (i % 3) * 2;
+      const building = new THREE.Mesh(new THREE.BoxGeometry(width, h, 6.5), towerMat);
+      building.position.y = h / 2 - 1; tower.add(building);
+      for (let level = 0; level < Math.floor(h / 4); level++) {
+        const windowBand = new THREE.Mesh(new THREE.BoxGeometry(width * 0.72, 0.08, 0.08), towerLightMat);
+        windowBand.position.set(0, level * 4 + 2, 3.3); tower.add(windowBand);
+      }
+      tower.userData.trackOffset = (i % 2 === 0 ? -1 : 1) * (16 + (i % 3) * 3.2);
+      tower.position.z = -i * 12;
+      tower.position.x = trackCenterAt(tower.position.z) + tower.userData.trackOffset;
+      scene.add(tower); towers.push(tower);
     }
 
     const playerGroup = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, metalness: 0.75, roughness: 0.2, emissive: 0x0e7490, emissiveIntensity: 0.3 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.4, roughness: 0.2, emissive: 0x22d3ee, emissiveIntensity: 0.7 });
-    const cockpitMat = new THREE.MeshStandardMaterial({ color: 0x082f49, metalness: 0.9, roughness: 0.12, emissive: 0x0e7490, emissiveIntensity: 0.8 });
-    const hull = new THREE.Mesh(new THREE.ConeGeometry(0.72, 4.2, 8), bodyMat);
-    hull.rotation.x = -Math.PI / 2; hull.position.set(0, 0.92, -0.15);
-    const wings = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.16, 1.35), bodyMat);
-    wings.position.set(0, 0.7, 0.18); wings.rotation.y = -0.08;
-    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 10), cockpitMat);
-    cockpit.scale.set(0.72, 0.55, 1.35); cockpit.position.set(0, 1.35, -0.35);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.85, 6), trimMat);
-    nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.96, -2.15);
-    const engineGeo = new THREE.CylinderGeometry(0.17, 0.28, 0.75, 10);
-    const leftEngine = new THREE.Mesh(engineGeo, trimMat), rightEngine = new THREE.Mesh(engineGeo, trimMat);
-    [leftEngine, rightEngine].forEach((engine, i) => {
-      engine.rotation.x = Math.PI / 2; engine.position.set(i ? 0.82 : -0.82, 0.57, 1.35);
+    const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xb9c6d2, metalness: 0.94, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x334155, emissiveIntensity: 0.06 });
+    const trimMat = new THREE.MeshPhysicalMaterial({ color: 0x67e8f9, metalness: 0.7, roughness: 0.16, clearcoat: 1, emissive: 0x0891b2, emissiveIntensity: 0.55, side: THREE.DoubleSide });
+    const darkMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x293746, metalness: 0.9, roughness: 0.23, clearcoat: 0.8 });
+    const cockpitMat = new THREE.MeshPhysicalMaterial({ color: 0x071c32, metalness: 0.68, roughness: 0.1, clearcoat: 1, emissive: 0x0e7490, emissiveIntensity: 0.7 });
+    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.64, 3.15, 14), bodyMat);
+    fuselage.rotation.x = -Math.PI / 2; fuselage.position.set(0, 0.95, 0.15);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.43, 1.35, 14), bodyMat);
+    nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0.95, -2.1);
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0, -0.62); wingShape.lineTo(2.15, 0.48); wingShape.lineTo(2.1, 0.95);
+    wingShape.lineTo(0.62, 0.66); wingShape.lineTo(0.05, 1.02); wingShape.closePath();
+    const wingGeo = new THREE.ShapeGeometry(wingShape);
+    const wingLeft = new THREE.Mesh(wingGeo, trimMat), wingRight = new THREE.Mesh(wingGeo, trimMat);
+    wingLeft.rotation.x = -Math.PI / 2; wingRight.rotation.x = -Math.PI / 2;
+    wingLeft.position.set(-0.15, 0.7, 0.35); wingRight.position.set(0.15, 0.7, 0.35); wingRight.scale.x = -1;
+    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 12), cockpitMat);
+    cockpit.scale.set(0.72, 0.48, 1.45); cockpit.position.set(0, 1.42, -0.52);
+    const canopyRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.055, 8, 24), trimMat);
+    canopyRim.position.set(0, 1.47, -0.68); canopyRim.scale.set(1, 0.7, 1);
+    const engineGeo = new THREE.CylinderGeometry(0.21, 0.36, 0.82, 12);
+    const engineLeft = new THREE.Mesh(engineGeo, darkMetalMat), engineRight = new THREE.Mesh(engineGeo, darkMetalMat);
+    [engineLeft, engineRight].forEach((engine, i) => {
+      engine.rotation.x = Math.PI / 2; engine.position.set(i ? 0.72 : -0.72, 0.6, 1.65);
     });
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xecfeff }));
-    visor.position.set(0, 1.56, -0.78);
-    const aura = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.95, 4.5), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0 })); aura.position.y = 1.05;
-    playerGroup.add(hull, wings, cockpit, nose, visor, leftEngine, rightEngine, aura); scene.add(playerGroup);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.78 });
+    const flameLeft = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.95, 10), flameMat);
+    const flameRight = flameLeft.clone();
+    [flameLeft, flameRight].forEach((flame, i) => {
+      flame.rotation.x = Math.PI / 2; flame.position.set(i ? 0.72 : -0.72, 0.6, 2.25);
+    });
+    const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 1.05), trimMat);
+    dorsalFin.position.set(0, 1.25, 1.05); dorsalFin.rotation.x = -0.15;
+    const aura = new THREE.Mesh(new THREE.SphereGeometry(2.4, 18, 12), new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0 }));
+    aura.scale.set(0.95, 0.55, 1.15); aura.position.y = 0.95;
+    playerGroup.add(fuselage, nose, wingLeft, wingRight, cockpit, canopyRim, engineLeft, engineRight, flameLeft, flameRight, dorsalFin, aura);
+    scene.add(playerGroup);
+    const engineLight = new THREE.PointLight(0x22d3ee, 2.1, 9);
+    scene.add(engineLight);
 
     const empMesh = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
     empMesh.rotation.x = -Math.PI / 2; empMesh.position.y = 0.25; scene.add(empMesh);
@@ -619,41 +720,70 @@
     function applySkin3D() {
       const sk = SKINS.find(s => s.id === save.skin) || SKINS[0];
       bodyMat.color.setHex(sk.body); bodyMat.emissive.setHex(sk.emissive);
-      trimMat.color.setHex(sk.trim); trimMat.emissive.setHex(sk.trim); rimLight.color.setHex(sk.trim);
+      trimMat.color.setHex(sk.trim); trimMat.emissive.setHex(sk.trim); rimLight.color.setHex(sk.trim); engineLight.color.setHex(sk.trim);
     }
     function applyStage3D(idx) {
       const st = STAGES[idx % STAGES.length];
       scene.background.setHex(st.sky); scene.fog.color.setHex(st.fog);
       railMat.color.setHex(st.rail); railMat.emissive.setHex(st.rail); dirLight.color.setHex(st.sun);
+      archMat.emissive.setHex(st.rail); towerLightMat.color.setHex(st.rail);
+      portalMats.forEach(mat => mat.color.setHex(st.rail));
     }
     function resize() { const w = frame.clientWidth, h = frame.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     window.addEventListener("resize", resize); resize();
 
-    const MISSIONS = [
-      { id: "xm",    label: "RECOGE 10 XM",    target: 10, reward: 60 },
-      { id: "near",  label: "HAZ 2 NEAR MISS", target: 2,  reward: 75 },
-      { id: "smash", label: "ROMPE 2 BLANCOS", target: 2,  reward: 80 }
-    ];
-
     const state = {
       running: false, elapsed: 0, score: 0, timeLeft: 60, combo: 1, comboDecay: 0,
-      smashed: 0, nearCount: 0, magnetTimer: 0, missionIdx: 0, missionProg: 0,
-      stage: 0, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
+      smashed: 0, nearCount: 0, magnetTimer: 0, missionProg: 0, missionTimer: STAGES[0].mission.seconds, missionComplete: false, missionExpired: false, missionUiTimer: 0,
+      stage: 0, stageBannerTimeout: null, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
       dashInvuln: 0, shake: 0, spawnTimer: 0.75, lane: 1, y: 0, vy: 0, slideTimer: 0, entities: [], menuOrbit: 0
     };
 
     function updateMissionUI() {
-      const m = MISSIONS[state.missionIdx % MISSIONS.length];
-      document.getElementById("missionChip").textContent = `MISIÓN: ${m.label} (${Math.min(m.target, state.missionProg)}/${m.target}) · +${m.reward} XM`;
+      const stage = STAGES[state.stage % STAGES.length], mission = stage.mission;
+      const progress = Math.min(mission.target, state.missionProg);
+      document.getElementById("missionTitle").textContent = `SECTOR ${String(state.stage + 1).padStart(2, "0")} · ${mission.label}`;
+      if (save.mode === "practice") {
+        document.getElementById("missionDesc").textContent = `PRÁCTICA · ${stage.brief}`;
+        document.getElementById("missionClock").textContent = "∞";
+      } else if (state.missionComplete) {
+        document.getElementById("missionDesc").textContent = `OBJETIVO CUMPLIDO ${progress}/${mission.target} · +${mission.reward} XM`;
+        document.getElementById("missionClock").textContent = "OK";
+      } else if (state.missionExpired) {
+        document.getElementById("missionDesc").textContent = `TIEMPO AGOTADO · ${stage.brief}`;
+        document.getElementById("missionClock").textContent = "00:00";
+      } else {
+        document.getElementById("missionDesc").textContent = `${stage.brief} · ${progress}/${mission.target} · +${mission.reward} XM`;
+        document.getElementById("missionClock").textContent = `${Math.ceil(state.missionTimer)}s`;
+      }
+    }
+    function beginStage(stageIndex, showBrief = true) {
+      state.stage = stageIndex;
+      state.missionProg = 0;
+      state.missionTimer = STAGES[stageIndex % STAGES.length].mission.seconds;
+      state.missionComplete = false;
+      state.missionExpired = false;
+      state.missionUiTimer = 0;
+      applyStage3D(stageIndex);
+      updateMissionUI();
+      if (showBrief) {
+        const stage = STAGES[stageIndex % STAGES.length];
+        document.getElementById("stageBannerTitle").textContent = `SECTOR ${String(stageIndex + 1).padStart(2, "0")} · ${stage.name.split("·").slice(1).join("·").trim()}`;
+        document.getElementById("stageBannerBrief").textContent = stage.brief;
+        const banner = document.getElementById("stageBanner");
+        banner.classList.add("show");
+        clearTimeout(state.stageBannerTimeout);
+        state.stageBannerTimeout = setTimeout(() => banner.classList.remove("show"), 4200);
+      }
     }
     function progressMission(type, amt = 1) {
-      if (save.mode === "practice") return;
-      const m = MISSIONS[state.missionIdx % MISSIONS.length];
-      if (m.id !== type) return;
+      if (save.mode === "practice" || state.missionComplete || state.missionExpired) return;
+      const m = STAGES[state.stage % STAGES.length].mission;
+      if (m.type !== type) return;
       state.missionProg += amt;
       if (state.missionProg >= m.target) {
-        save.coins += m.reward; persist(); renderShop(); showNearPop(`MISIÓN +${m.reward} XM`);
-        state.missionIdx++; state.missionProg = 0;
+        state.missionComplete = true;
+        save.coins += m.reward; persist(); renderShop(); showNearPop(`OBJETIVO +${m.reward} XM`);
       }
       updateMissionUI();
     }
@@ -729,8 +859,10 @@
       } else {
         type = "magnet"; mesh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.18, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.8 })); mesh.position.set(LANE_X[lane], 1.35, -110);
       }
+      mesh.position.x += trackCenterAt(-110);
+      mesh.rotation.y += trackHeadingAt(-110);
       scene.add(mesh);
-      state.entities.push({ type, lane, mesh, nearDone: false, len: type === "boss" ? 8.5 : type === "train" ? 9.5 : 1.1 });
+      state.entities.push({ type, lane, laneOffset: LANE_X[lane], mesh, nearDone: false, len: type === "boss" ? 8.5 : type === "train" ? 9.5 : 1.1 });
     }
 
     function clearEntities() { state.entities.forEach(e => scene.remove(e.mesh)); state.entities = []; }
@@ -790,6 +922,7 @@
       else if (save.mode === "practice") save.bestPractice = Math.max(save.bestPractice || 0, finalScore);
       else save.best = Math.max(save.best, finalScore);
       persist(); renderShop();
+      renderMedals();
       document.getElementById("menuTitle").textContent = sprintDone ? "¡SPRINT COMPLETADO!" : "ENLACE ROTO";
       document.getElementById("menuDesc").textContent = `${reason} Puntos: ${finalScore}${earned ? ` · +${earned} XM` : " · Sin recompensa en Práctica"}.`;
       document.getElementById("playBtn").textContent = "REINTENTAR";
@@ -797,17 +930,20 @@
     }
 
     function startGame() {
-      ensureAudio(); startMusicLoop(); clearEntities(); applySkin3D(); applyStage3D(0);
+      ensureAudio(); startMusicLoop(); clearEntities(); applySkin3D();
       state.running = true; state.elapsed = 0; state.score = 0; state.timeLeft = 60; state.combo = 1; state.comboDecay = 0;
       state.smashed = 0; state.nearCount = 0; state.magnetTimer = 0; state.missionProg = 0;
       state.stage = 0; state.nextBossScore = 1400; state.speed = 24; state.surge = 0; state.surgeActive = 0;
       state.empCharge = 100; state.empWave = 0; state.dashInvuln = 3.5; state.shake = 0; state.spawnTimer = 0.7;
       state.lane = 1; state.y = 0; state.vy = 0; state.slideTimer = 0;
-      playerGroup.position.set(0, 0, 0); syncModes(); updateMissionUI();
+      playerGroup.position.set(trackCenterAt(0), 0, 0); playerGroup.rotation.y = trackHeadingAt(0);
+      beginStage(0); syncModes();
       document.getElementById("menuOverlay").classList.remove("open");
-      const b = document.getElementById("stageBanner");
-      b.textContent = save.mode === "practice" ? "MODO PRÁCTICA · SIN CHOQUE MORTAL" : "CALENTAMIENTO XM · ESCUDO ACTIVO";
-      b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 2000);
+      if (save.mode === "practice") {
+        document.getElementById("stageBannerBrief").textContent = "MODO PRÁCTICA · SIN CHOQUE MORTAL";
+      } else {
+        document.getElementById("stageBannerBrief").textContent = "ESCUDO DE DESPEGUE ACTIVO · " + STAGES[0].brief;
+      }
     }
     document.getElementById("playBtn").addEventListener("click", startGame);
 
@@ -824,6 +960,17 @@
         else if (save.coins >= sk.price) { save.coins -= sk.price; save.owned.push(sk.id); save.skin = sk.id; persist(); renderShop(); applySkin3D(); }
       }));
     }
+    function showMedalDetail(def) {
+      const earned = save.medals.includes(def.id);
+      const progress = Math.min(def.target, save.medalStats[def.metric] || 0);
+      document.getElementById("medalDetailIcon").textContent = def.icon;
+      document.getElementById("medalDetailTitle").textContent = def.name;
+      document.getElementById("medalDetailDesc").textContent = `${def.desc}. ${earned ? "Has conseguido esta medalla." : `Progreso: ${progress} de ${def.target}.`}`;
+      document.getElementById("medalDetailProgress").style.width = `${Math.min(100, (progress / def.target) * 100)}%`;
+      document.getElementById("medalDetailStatus").textContent = earned ? "MEDALLA DESBLOQUEADA" : "MEDALLA EN PROGRESO";
+      document.getElementById("medalDetail").classList.add("open");
+      document.getElementById("medalDetailClose").focus();
+    }
     function renderMedals() {
       const unlocked = save.medals.filter(id => MEDAL_DEFS.some(def => def.id === id)).length;
       document.getElementById("medalCount").textContent = `${unlocked}/${MEDAL_DEFS.length}`;
@@ -833,10 +980,18 @@
         const progress = Math.min(def.target, save.medalStats[def.metric] || 0);
         return `<div class="box-item medal-item ${earned ? "unlocked" : "locked"}" data-medal="${def.id}"><div class="box-title">${def.icon} ${def.name}</div><div class="box-desc">${earned ? "CONSEGUIDA" : `${def.desc} · ${progress}/${def.target}`}</div></div>`;
       }).join("");
-      grid.querySelectorAll(".box-item.unlocked").forEach(el => el.addEventListener("click", () => {
-        const def = MEDAL_DEFS.find(x => x.id === el.dataset.medal); if (def) triggerMedalFly(def);
+      grid.querySelectorAll(".medal-item").forEach(el => el.addEventListener("click", () => {
+        const def = MEDAL_DEFS.find(x => x.id === el.dataset.medal);
+        if (def) showMedalDetail(def);
       }));
     }
+    document.getElementById("medalDetailClose").addEventListener("click", () => document.getElementById("medalDetail").classList.remove("open"));
+    document.getElementById("medalDetail").addEventListener("click", event => {
+      if (event.target.id === "medalDetail") event.currentTarget.classList.remove("open");
+    });
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape") document.getElementById("medalDetail").classList.remove("open");
+    });
     function syncModes() {
       document.getElementById("modeEndless").classList.toggle("active", save.mode === "endless");
       document.getElementById("modeSprint").classList.toggle("active", save.mode === "sprint");
@@ -848,14 +1003,16 @@
       const labels = { xm: "XM", synth: "SYNTH", off: "MUTE" };
       document.getElementById("musicBtn").textContent = labels[save.music] || "XM";
     }
-    document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); });
-    document.getElementById("modeSprint").addEventListener("click", () => { save.mode = "sprint"; persist(); syncModes(); });
-    document.getElementById("modePractice").addEventListener("click", () => { save.mode = "practice"; persist(); syncModes(); });
+    document.getElementById("modeEndless").addEventListener("click", () => { save.mode = "endless"; persist(); syncModes(); updateMissionUI(); });
+    document.getElementById("modeSprint").addEventListener("click", () => { save.mode = "sprint"; persist(); syncModes(); updateMissionUI(); });
+    document.getElementById("modePractice").addEventListener("click", () => { save.mode = "practice"; persist(); syncModes(); updateMissionUI(); });
     document.querySelectorAll(".subtab").forEach(btn => btn.addEventListener("click", () => {
       document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
       ["play", "shop", "medals"].forEach(v => document.getElementById("view-" + v).style.display = v === btn.dataset.view ? "block" : "none");
     }));
-    document.getElementById("menuHudBtn").addEventListener("click", () => { state.running = false; document.getElementById("menuOverlay").classList.add("open"); });
+    document.getElementById("menuHudBtn").addEventListener("click", () => {
+      state.running = false; renderMedals(); document.getElementById("menuOverlay").classList.add("open");
+    });
     document.getElementById("musicBtn").addEventListener("click", () => {
       const order = ["xm", "synth", "off"]; save.music = order[(order.indexOf(save.music) + 1) % order.length];
       persist(); syncMusicBtn(); if (save.music !== "off") { ensureAudio(); startMusicLoop(); }
@@ -867,10 +1024,29 @@
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const spd = (state.running ? state.speed : 15) * (state.surgeActive > 0 ? 1.24 : 1);
 
-      sleepers.forEach(s => { s.position.z += spd * dt; if (s.position.z > 14) s.position.z -= 48 * 4.2; });
-      arches.forEach(a => { a.position.z += spd * dt; if (a.position.z > 16) a.position.z -= 7 * 28; });
-      towers.forEach(t => { t.position.z += spd * 0.72 * dt; if (t.position.z > 18) t.position.z -= 26 * 8.5; });
-      xmRings.forEach((r, i) => { r.position.x = playerGroup.position.x; r.rotation.z += dt * (i % 2 === 0 ? 1.2 : -1.4); });
+      trackSegments.forEach(segment => {
+        segment.position.z += spd * dt;
+        if (segment.position.z > 18) segment.position.z -= TRACK_WRAP;
+        segment.position.x = trackCenterAt(segment.position.z);
+        segment.rotation.y = trackHeadingAt(segment.position.z);
+      });
+      arches.forEach(arch => {
+        arch.position.z += spd * dt;
+        if (arch.position.z > 16) arch.position.z -= TRACK_WRAP;
+        arch.position.x = trackCenterAt(arch.position.z);
+        arch.rotation.y = trackHeadingAt(arch.position.z);
+      });
+      towers.forEach(tower => {
+        tower.position.z += spd * 0.72 * dt;
+        if (tower.position.z > 18) tower.position.z -= TRACK_WRAP;
+        tower.position.x = trackCenterAt(tower.position.z) + tower.userData.trackOffset;
+        tower.rotation.y = trackHeadingAt(tower.position.z);
+      });
+      xmRings.forEach((r, i) => {
+        r.position.x = trackCenterAt(r.position.z);
+        r.rotation.y = trackHeadingAt(r.position.z);
+        r.rotation.z += dt * (i % 2 === 0 ? 1.2 : -1.4);
+      });
 
       if (state.running) {
         state.elapsed += dt;
@@ -883,6 +1059,18 @@
         if (state.dashInvuln > 0) state.dashInvuln = Math.max(0, state.dashInvuln - dt);
         if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - dt);
         if (state.comboDecay > 0 && (state.comboDecay -= dt) <= 0) state.combo = 1;
+        if (save.mode !== "practice" && !state.missionComplete && !state.missionExpired) {
+          state.missionTimer = Math.max(0, state.missionTimer - dt);
+          state.missionUiTimer += dt;
+          if (state.missionTimer <= 0) {
+            state.missionExpired = true;
+            showNearPop("MISIÓN CADUCADA");
+            updateMissionUI();
+          } else if (state.missionUiTimer >= 0.25) {
+            state.missionUiTimer = 0;
+            updateMissionUI();
+          }
+        }
 
         if (save.mode === "sprint") {
           state.timeLeft = Math.max(0, state.timeLeft - dt);
@@ -892,13 +1080,13 @@
 
         const newStage = Math.floor(state.score / 1600);
         if (newStage > state.stage) {
-          state.stage = newStage; applyStage3D(state.stage);
-          const b = document.getElementById("stageBanner"); b.textContent = STAGES[state.stage % STAGES.length].name; b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1800);
+          beginStage(newStage);
           recordMedalStat("stages", state.stage + 1, "max");
         }
 
-        const tx = LANE_X[state.lane];
+        const tx = trackCenterAt(0) + LANE_X[state.lane];
         playerGroup.position.x += (tx - playerGroup.position.x) * Math.min(1, dt * 18);
+        playerGroup.rotation.y = trackHeadingAt(0);
         playerGroup.rotation.z = (playerGroup.position.x - tx) * -0.14;
         if (state.y > 0 || state.vy !== 0) { state.y += state.vy * dt; state.vy -= 42 * dt; if (state.y <= 0) { state.y = 0; state.vy = 0; } }
         if (state.slideTimer > 0) state.slideTimer = Math.max(0, state.slideTimer - dt);
@@ -909,6 +1097,7 @@
         aura.material.opacity = state.surgeActive > 0 ? 0.45 : state.dashInvuln > 0 ? 0.28 : 0;
         aura.rotation.z += dt * 4;
         rimLight.position.set(playerGroup.position.x, playerGroup.position.y + 2.5, 2);
+        engineLight.position.set(playerGroup.position.x, 0.85, 2.25);
 
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) {
@@ -919,10 +1108,20 @@
         for (let i = state.entities.length - 1; i >= 0; i--) {
           const e = state.entities[i];
           e.mesh.position.z += (e.type === "train" ? spd * 1.22 : e.type === "boss" ? spd * 0.78 : spd) * dt;
-          if (e.type === "orb") { e.mesh.rotation.y += dt * 4.5; if (state.magnetTimer > 0 && e.mesh.position.z > -32) e.mesh.position.x += (playerGroup.position.x - e.mesh.position.x) * Math.min(1, dt * 9); }
-          if (e.type === "magnet") e.mesh.rotation.y += dt * 3;
+          e.mesh.position.x = trackCenterAt(e.mesh.position.z) + e.laneOffset;
+          e.mesh.rotation.y = trackHeadingAt(e.mesh.position.z);
+          if (e.type === "orb") {
+            e.mesh.rotation.z += dt * 4.5;
+            if (state.magnetTimer > 0 && e.mesh.position.z > -32) {
+              const playerOffset = playerGroup.position.x - trackCenterAt(0);
+              e.laneOffset += (playerOffset - e.laneOffset) * Math.min(1, dt * 9);
+              e.mesh.position.x = trackCenterAt(e.mesh.position.z) + e.laneOffset;
+            }
+          }
+          if (e.type === "magnet") e.mesh.rotation.z += dt * 3;
 
-          const dz = Math.abs(e.mesh.position.z), dx = Math.abs(playerGroup.position.x - e.mesh.position.x);
+          const dz = Math.abs(e.mesh.position.z), playerOffset = playerGroup.position.x - trackCenterAt(0);
+          const entityOffset = e.mesh.position.x - trackCenterAt(e.mesh.position.z), dx = Math.abs(playerOffset - entityOffset);
           if (dz < e.len * 0.5 + 1.85 && dx < 1.45) {
             if (e.type === "orb") {
               state.score += 80 * state.combo; state.combo = Math.min(8, state.combo + 1); state.comboDecay = 3.6;
@@ -962,7 +1161,7 @@
         document.getElementById("empBtn").textContent = state.empCharge >= 100 ? "EMP LISTO" : `EMP ${Math.floor(state.empCharge)}%`;
       } else {
         state.menuOrbit += dt * 0.65;
-        playerGroup.position.x = Math.sin(state.menuOrbit) * 1.4;
+        playerGroup.position.x = trackCenterAt(0) + Math.sin(state.menuOrbit) * 1.4;
       }
 
       if (state.empWave > 0) {
@@ -973,9 +1172,10 @@
 
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 2.4);
       const orbitX = state.running ? 0 : Math.sin(state.menuOrbit * 0.7) * 2.2;
-      camera.position.x = playerGroup.position.x * 0.55 + orbitX + (Math.random() - 0.5) * state.shake;
+      const playerOffset = playerGroup.position.x - trackCenterAt(0);
+      camera.position.x = trackCenterAt(9.6) + playerOffset * 0.55 + orbitX + (Math.random() - 0.5) * state.shake;
       camera.position.y = 5.4 + state.y * 0.25 + (Math.random() - 0.5) * state.shake;
-      camera.lookAt(playerGroup.position.x * 0.35, 1.3 + state.y * 0.15, -20);
+      camera.lookAt(trackCenterAt(-20) + playerOffset * 0.35, 1.3 + state.y * 0.15, -20);
 
       renderer.render(scene, camera);
     }
