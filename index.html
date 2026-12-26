@@ -518,6 +518,7 @@
     save.medals = [...new Set([...save.medals.filter(id => MEDAL_DEFS.some(def => def.id === id)), ...earnedMedals])];
     const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
+    const MIN_STAGE_SECONDS = 45, BRIEFING_SECONDS = 3;
     const STAGES = [
       { name: "SECTOR 01 · PORTAL ÁMBAR", brief: "Un portal inestable vuelve a emitir XM. Reúne energía antes de que se cierre.", sky: 0x261428, fog: 0x3b1d33, rail: 0x22d3ee, sun: 0xff9e44, mission: { type: "xm", label: "RECOGE 5 XM", target: 5, reward: 60, seconds: 75 } },
       { name: "SECTOR 02 · CAMPO ESMERALDA", brief: "Los enlaces verdes dibujan un campo sobre la ciudad. Cruza junto a los convoyes.", sky: 0x0b221e, fog: 0x123830, rail: 0x34d399, sun: 0x6ee7b7, mission: { type: "near", label: "HAZ 1 NEAR MISS", target: 1, reward: 75, seconds: 80 } },
@@ -750,7 +751,7 @@
     const state = {
       running: false, elapsed: 0, score: 0, timeLeft: 60, combo: 1, comboDecay: 0,
       smashed: 0, nearCount: 0, magnetTimer: 0, missionProg: 0, missionTimer: STAGES[0].mission.seconds, missionComplete: false, missionExpired: false, missionUiTimer: 0,
-      stage: 0, briefingTimer: 0, stageBannerTimeout: null, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
+      stage: 0, stageElapsed: 0, briefingTimer: 0, stageBannerTimeout: null, nextBossScore: 1400, speed: 24, surge: 0, surgeActive: 0, empCharge: 100, empWave: 0,
       dashInvuln: 0, shake: 0, spawnTimer: 0.75, lane: 1, y: 0, vy: 0, slideTimer: 0, entities: [], menuOrbit: 0
     };
 
@@ -782,7 +783,8 @@
       state.missionComplete = false;
       state.missionExpired = false;
       state.missionUiTimer = 0;
-      state.briefingTimer = showBrief ? 6.5 : 0;
+      state.stageElapsed = 0;
+      state.briefingTimer = showBrief ? BRIEFING_SECONDS : 0;
       if (showBrief && state.running) clearEntities();
       applyStage3D(stageIndex);
       updateMissionUI();
@@ -793,7 +795,7 @@
         const banner = document.getElementById("stageBanner");
         banner.classList.add("show");
         clearTimeout(state.stageBannerTimeout);
-        state.stageBannerTimeout = setTimeout(() => banner.classList.remove("show"), 6500);
+        state.stageBannerTimeout = setTimeout(() => banner.classList.remove("show"), BRIEFING_SECONDS * 1000);
       }
     }
     function progressMission(type, amt = 1) {
@@ -1070,6 +1072,7 @@
 
       if (state.running && state.briefingTimer <= 0) {
         state.elapsed += dt;
+        state.stageElapsed += dt;
         const targetSpd = save.mode === "practice" ? 26 : Math.min(68, 24 + Math.max(0, state.elapsed - 4) * 1.15);
         state.speed += (targetSpd - state.speed) * Math.min(1, dt * 2.5);
         state.score += dt * (state.surgeActive > 0 ? 52 : 22) * state.combo;
@@ -1098,9 +1101,8 @@
           if (state.timeLeft <= 0) finishRun("¡Tiempo agotado en el Sprint!", true);
         }
 
-        const newStage = Math.floor(state.score / 1600);
-        if (newStage > state.stage) {
-          beginStage(newStage);
+        if (state.running && state.stageElapsed >= MIN_STAGE_SECONDS && (save.mode === "practice" || state.missionComplete || state.missionExpired)) {
+          beginStage(state.stage + 1);
           recordMedalStat("stages", state.stage + 1, "max");
         }
 
