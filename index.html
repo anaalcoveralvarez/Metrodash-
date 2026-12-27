@@ -584,10 +584,6 @@
         if (idx === 0) chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), stepMs * 0.015, 0.007 * intensity));
         if (idx % 4 === 0) playTone(bass[bar], noteDuration, "sine", 0.019 * intensity, 58);
         if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], noteDuration, "triangle", 0.014 * intensity);
-        if (idx % 4 === 2 && state.running) {
-          playTone(1318.5, 0.035, "sine", 0.0035 * intensity);
-          if (state.stage >= 3) playTone(motif[(idx / 2 + bar) % motif.length] * 2, noteDuration * 0.7, "sine", 0.006 * intensity);
-        }
         stepIdx++;
         scheduleMusicStep();
       }, stepMs);
@@ -652,8 +648,8 @@
 
     const LANE_X = [-3.2, 0, 3.2];
     const TRACK_WRAP = 288;
-    const trackCenterAt = z => 4.4 * Math.sin(z * Math.PI * 2 / TRACK_WRAP) + 1.25 * Math.sin(z * Math.PI * 6 / TRACK_WRAP + 0.4);
-    const trackHeightAt = z => 3.5 * Math.sin(z * Math.PI * 2 / TRACK_WRAP) + Math.sin(z * Math.PI * 4 / TRACK_WRAP);
+    const trackCenterAt = z => 2.5 * Math.sin(z * Math.PI * 2 / TRACK_WRAP) + 0.55 * Math.sin(z * Math.PI * 6 / TRACK_WRAP + 0.4);
+    const trackHeightAt = z => 1.8 * Math.sin(z * Math.PI * 2 / TRACK_WRAP) + 0.4 * Math.sin(z * Math.PI * 4 / TRACK_WRAP);
     const trackHeadingAt = z => Math.atan((trackCenterAt(z + 1) - trackCenterAt(z - 1)) / 2);
     const trackPitchAt = z => -Math.atan((trackHeightAt(z + 1) - trackHeightAt(z - 1)) / 2);
     const railMat = new THREE.MeshStandardMaterial({ color: STAGES[0].rail, metalness: 0.62, roughness: 0.24, emissive: STAGES[0].rail, emissiveIntensity: 0.72 });
