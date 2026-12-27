@@ -558,32 +558,38 @@
       const ctxA = ensureAudio(); if (!ctxA) return;
       const t = ctxA.currentTime, o = ctxA.createOscillator(), g = ctxA.createGain();
       o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+      const attack = Math.min(0.12, dur * 0.25), release = Math.min(0.2, dur * 0.35);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.4);
-      g.gain.setValueAtTime(vol, t + dur - 0.35);
+      g.gain.linearRampToValueAtTime(vol, t + attack);
+      g.gain.setValueAtTime(vol, t + dur - release);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(ctxA.destination); o.start(t); o.stop(t + dur + 0.02);
     }
     function musicStepMs() {
-      if (!state.running) return 215;
-      const stageBoost = Math.min(state.stage, 9) * 5.5;
+      if (!state.running) return 245;
+      const stageBoost = Math.min(state.stage, 9) * 4;
       const surgeBoost = state.surgeActive > 0 ? 8 : 0;
-      return Math.max(152, 210 - stageBoost - surgeBoost);
+      return Math.max(196, 245 - stageBoost - surgeBoost);
     }
     function scheduleMusicStep() {
       const stepMs = musicStepMs();
       musicTimer = setTimeout(() => {
         if (save.music === "off") { musicTimer = null; return; }
-        const idx = stepIdx % 16, bar = Math.floor(stepIdx / 16) % 4;
+        const idx = stepIdx % 16, bar = Math.floor(stepIdx / 8) % 4;
         const chords = save.music === "synth" ? CHORDS_SYNTH : CHORDS_XM;
         const motif = save.music === "synth" ? MOTIF_SYNTH : MOTIF_XM;
         const bass = save.music === "synth" ? BASS_SYNTH : BASS_XM;
         const stageIntensity = state.running ? Math.min(state.stage, 9) * 0.035 : 0;
         const intensity = 0.9 + stageIntensity + (state.surgeActive > 0 ? 0.12 : 0);
-        const noteDuration = Math.min(0.3, stepMs / 1000 * 1.8);
-        if (idx === 0) chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), stepMs * 0.015, 0.007 * intensity));
-        if (idx % 4 === 0) playTone(bass[bar], noteDuration, "sine", 0.019 * intensity, 58);
-        if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], noteDuration, "triangle", 0.014 * intensity);
+        const noteDuration = Math.min(0.16, stepMs / 1000 * 0.65);
+        if (idx % 8 === 0) {
+          chords[bar].forEach((freq, note) => playPad(freq * (note === 2 ? 2 : 1), stepMs / 1000 * 3, 0.004 * intensity));
+          playTone(bass[bar], 0.12, "sine", 0.045 * intensity, 48);
+        } else if (idx % 8 === 4) {
+          playTone(bass[bar] * 1.25, 0.1, "sine", 0.03 * intensity, 46);
+        }
+        if (idx % 8 === 2 || idx % 8 === 6) playTone(190, 0.065, "triangle", 0.012 * intensity, 128);
+        if (idx % 2 === 0) playTone(motif[(idx / 2 + bar) % motif.length], noteDuration, "triangle", 0.012 * intensity);
         stepIdx++;
         scheduleMusicStep();
       }, stepMs);
